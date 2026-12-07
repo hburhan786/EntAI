@@ -1,4 +1,4 @@
-# Builder profile
+# Forge (Builder) profile
 
 _What the Builder has learned about how the owner likes work built. Read at the start; propose up to 3 new lines at the end._
 

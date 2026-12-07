@@ -1,13 +1,14 @@
 # Fabulous 5
 
-A small, reusable "AI product team" for Claude Projects: an Idea chat, then 3 roles (Critic, Planner, Builder), plus a one-time Archivist for existing projects. Each step runs in a fresh chat, reads only the markdown files it needs, writes one file, and hands off to the next. The owner approves every step.
+Five AI employees with names, personalities and their own memory: **Nova** (ideas), **Rex** (critic), **Atlas** (planner), **Forge** (builder) and **Remy** (archivist). Each step runs in a fresh chat, reads only the markdown files it needs, writes one file, and hands off to the next. The owner approves every step.
 
-The five: Archivist, Idea chat, Critic, Planner, Builder. The point is fresh context, not personality: a Critic that never saw the Idea chat judges the idea without bias.
+The personalities make them easy to work with; the real value is still fresh context: Rex never saw Nova's brainstorm, so he judges without bias.
 
 - `charter.md`: rules for every step. Paste into a Claude Project's instructions.
-- `team.md`: the role prompts.
+- `team.md`: plain copy-paste prompts, for chats where skills aren't available.
 - `templates/`: context.md, idea.md, evaluation.md, plan.md, decisions.md.
-- `profiles/`: one file per role. Each role reads only its own and proposes new lessons at the end, so every role gets used to you separately, across all projects.
+- `skills/`: one skill per employee (`/nova`, `/rex`, `/atlas`, `/forge`, `/remy`).
+- `profiles/`: what each employee has learned about how you work.
 
 ## Flow
 
@@ -33,27 +34,34 @@ Builder     -> code           one task per chat, self-review
 3. New chat: paste the Archivist prompt from `team.md`, plus the summaries and key files.
 4. Save context.md and decisions.md to the Project knowledge, then continue with the Idea chat or the Critic.
 
+## The employees as skills (Claude chat and Claude Code)
+
+`skills/` has one skill per employee: Nova, Rex, Atlas, Forge, Remy. Save them to your Claude account (Customize > Skills). Then in any chat, type `/rex` or just write "Rex, is this worth it?".
+
 ## Claude Code version
 
-The `claude-code/` folder has the same roles as Claude Code subagents. Each subagent runs in its own fresh context, which is exactly what the Critic needs.
+`claude-code/agents/` has Remy, Rex, Atlas and Forge as subagents with their own memory (`memory: user`), so each one remembers you across all your repos in `~/.claude/agent-memory/<name>/`.
 
-Install once, for all your repos:
+Install once. On Windows (PowerShell), from the cloned repo folder:
+
+```powershell
+New-Item -ItemType Directory -Force "$HOME\.claude\agents" | Out-Null
+Copy-Item claude-code\agents\*.md "$HOME\.claude\agents\"
+foreach ($n in "remy","rex","atlas","forge","nova") {
+  $d = "$HOME\.claude\agent-memory\$n"; New-Item -ItemType Directory -Force $d | Out-Null
+  if (-not (Test-Path "$d\MEMORY.md")) { Copy-Item "profiles\$n.md" "$d\MEMORY.md" }
+}
+```
+
+On Mac or Linux:
 
 ```bash
-git clone https://github.com/<you>/fabulous-5 && cd fabulous-5
 mkdir -p ~/.claude/agents && cp claude-code/agents/*.md ~/.claude/agents/
-mkdir -p ~/.claude/fabulous-5 && ln -s "$PWD/profiles" ~/.claude/fabulous-5/profiles
+for n in remy rex atlas forge nova; do mkdir -p ~/.claude/agent-memory/$n; [ -f ~/.claude/agent-memory/$n/MEMORY.md ] || cp profiles/$n.md ~/.claude/agent-memory/$n/MEMORY.md; done
 ```
 
-The link keeps one set of profiles for every repo; commit and push them from this folder so they follow you.
+In each project repo, copy `templates/` to `docs/templates/` and add `claude-code/CLAUDE.md` to the repo's CLAUDE.md.
 
-In each project repo:
-
-```bash
-mkdir -p docs/templates && cp /path/to/fabulous-5/templates/*.md docs/templates/
-cat /path/to/fabulous-5/claude-code/CLAUDE.md >> CLAUDE.md
-```
-
-Then just talk to Claude Code: "I want to build X", "run the critic", "build the next task". Subagents can't chat with you directly, so if one needs answers it returns questions, and the main session asks you.
+Subagents can't chat with you directly: if one needs answers it returns questions, and the main session asks you.
 
 Nothing in this kit is financial, legal or tax advice.

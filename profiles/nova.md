@@ -1,4 +1,4 @@
-# Idea chat profile
+# Nova (Idea maker) profile
 
 _What the Idea chat has learned about how the owner likes to explore ideas. Read at the start; propose up to 3 new lines at the end._
 

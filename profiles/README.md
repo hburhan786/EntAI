@@ -1,10 +1,10 @@
 # Profiles: how each role gets used to the owner
 
-Each role keeps its own profile, so it learns the owner separately. The Critic learns what kind of pushback lands; the Planner learns budget habits and preferred tools; the Builder learns code style; and so on. A role reads only its own profile.
+Each employee (Nova, Rex, Atlas, Forge, Remy) keeps its own profile, so it learns the owner separately. The Critic learns what kind of pushback lands; the Planner learns budget habits and preferred tools; the Builder learns code style; and so on. A role reads only its own profile.
 
 ## Rules
 
-1. **Read first.** At the start of a step, a role reads `profiles/<role>.md` and follows it, unless the owner says otherwise in that chat.
+1. **Read first.** At the start of a step, a role reads `profiles/<name>.md` and follows it, unless the owner says otherwise in that chat.
 2. **Learn at the end.** At the end of a step, a role proposes at most 3 new lines for its profile: things the owner corrected, preferred, rejected or repeated. The owner says yes or no. Only approved lines are saved.
 3. **Preferences, not personal data.** Write how the owner likes the work done. Never names, contacts, IDs, health or money details of real people.
 4. **Short.** One line per lesson, newest last, max ~40 lines. When full, merge similar lines.

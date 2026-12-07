@@ -1,4 +1,4 @@
-# Critic profile
+# Rex (Critic) profile
 
 _What the Critic has learned about which pushback the owner finds useful. Read at the start; propose up to 3 new lines at the end._
 

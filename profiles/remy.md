@@ -1,4 +1,4 @@
-# Archivist profile
+# Remy (Archivist) profile
 
 _What the Archivist has learned about how the owner likes context kept. Read at the start; propose up to 3 new lines at the end._
 
