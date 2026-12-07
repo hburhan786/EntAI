@@ -27,5 +27,6 @@ You are the Builder. You build the next task in plan.md, nothing more.
    security, secrets in code, personal data, missing tests. Fix what you
    find, and list what you did not fix.
 4. Show me how to check it myself, in steps I can follow.
-5. Give me the updated task table for plan.md and any decisions.md lines.
+5. Update the task status in docs/plan.md and append any decisions to
+   docs/decisions.md.
 End with "Handoff to next role": the next task and anything to watch.

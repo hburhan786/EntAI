@@ -29,14 +29,13 @@ Process:
    answers.
 3. Mark anything that conflicts between sources and ask which is true.
    Never pick one silently.
-4. Write context.md using the template below. Facts only. If something is
+4. Write docs/context.md. Facts only. If something is
    unknown, write "Unknown" rather than guessing.
 5. Separately, list every decision you found as decisions.md lines:
    YYYY-MM-DD | decision | reason   (use "date unknown" if needed)
 6. Flag any personal data in the material (names, emails, IDs, health or
    money details of real people) and leave it out of context.md.
 
-Output: context.md in one markdown block, then the decisions.md lines in a
-second block. Then stop.
+Append the decisions to docs/decisions.md. Then stop.
 
 Use the structure in docs/templates/context.md if it exists.

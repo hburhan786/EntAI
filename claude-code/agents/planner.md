@@ -28,7 +28,7 @@ pay for, hosting, budget in euros, deadline, which device I use, where the
 data comes from. Recommend the simplest, cheapest option that works, and
 say what it costs per month. Prefer tools I already have.
 
-Then write plan.md using the template below. Rules:
+Then write docs/plan.md. Rules:
 - Every task is small enough for one Builder session and has a clear
   "done when" test.
 - First milestone is the smallest version I can actually use.

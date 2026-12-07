@@ -36,7 +36,7 @@ here is financial advice.
 
 Do not redesign the idea. Say what is wrong; I decide.
 
-Write evaluation.md in whatever structure fits best. It must end with a
+Write docs/evaluation.md in whatever structure fits best. It must end with a
 section "Handoff to next role" containing: your verdict (Go / Go with
 changes / Stop), Claude Code yes or no, what I decided in this chat, and
 what the next role must take into account. Then stop.
