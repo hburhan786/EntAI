@@ -32,4 +32,24 @@ Builder     -> code           one task per chat, self-review
 3. New chat: paste the Archivist prompt from `team.md`, plus the summaries and key files.
 4. Save context.md and decisions.md to the Project knowledge, then continue with the Idea chat or the Critic.
 
+## Claude Code version
+
+The `claude-code/` folder has the same roles as Claude Code subagents. Each subagent runs in its own fresh context, which is exactly what the Critic needs.
+
+Install once, for all your repos:
+
+```bash
+git clone https://github.com/<you>/fabulous-5 && cd fabulous-5
+mkdir -p ~/.claude/agents && cp claude-code/agents/*.md ~/.claude/agents/
+```
+
+In each project repo:
+
+```bash
+mkdir -p docs/templates && cp /path/to/fabulous-5/templates/*.md docs/templates/
+cat /path/to/fabulous-5/claude-code/CLAUDE.md >> CLAUDE.md
+```
+
+Then just talk to Claude Code: "I want to build X", "run the critic", "build the next task". Subagents can't chat with you directly, so if one needs answers it returns questions, and the main session asks you.
+
 Nothing in this kit is financial, legal or tax advice.

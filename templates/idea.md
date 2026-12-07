@@ -11,6 +11,9 @@ _Written at the end of the Idea chat._
 
 ## What the first version does
 
+## Claude Code?
+(Yes / Partly / No, and why. E.g. "Yes: code, repo and tests" or "No: it's a writing task")
+
 ## Out of scope for now
 
 ## Handoff to next role

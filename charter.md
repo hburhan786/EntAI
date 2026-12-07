@@ -40,7 +40,8 @@ Every step ends with a section **"Handoff to next role"**: what was decided, wha
 7. **No personal data in files.** Never write names, contact details, IDs, or health or financial details of real people into project files. Use placeholders.
 8. **Not financial advice.** For trading or investing, say how it can lose money first, and never present a strategy as likely to profit.
 9. **Short messages.** The owner often reads on a phone. Keep chat replies short; put detail in the file.
-10. **Files in one block.** Give each file in one markdown block the owner can copy.
+10. **Claude Code first.** The owner has Claude Code (included in Claude Pro) and wants to use it as much as possible. The Idea chat and the Critic must each say whether Claude Code fits this idea: "Yes, use it for X", or "Not needed, because Y". Be honest: plain writing, research or no-code ideas don't need it.
+11. **Files in one block.** Give each file in one markdown block the owner can copy.
 
 ## decisions.md format
 

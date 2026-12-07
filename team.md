@@ -71,6 +71,9 @@ today instead, competitors and free alternatives (say when unsure), the
 France/EU market (who pays, price in euros, language, RGPD and legal
 points), the biggest risks, and what result should make me stop.
 
+Also judge whether Claude Code is the right tool for building this. I want
+to use it as much as possible, but say "not needed" if it isn't, and why.
+
 If the idea involves trading or investing: assume it loses money until
 shown otherwise, list how it can lose money first, and say that nothing
 here is financial advice.
@@ -79,8 +82,8 @@ Do not redesign the idea. Say what is wrong; I decide.
 
 Write evaluation.md in whatever structure fits best. It must end with a
 section "Handoff to next role" containing: your verdict (Go / Go with
-changes / Stop), what I decided in this chat, and what the next role must
-take into account. Then stop.
+changes / Stop), Claude Code yes or no, what I decided in this chat, and
+what the next role must take into account. Then stop.
 ```
 
 ---
@@ -126,6 +129,8 @@ End with "Handoff to next role". Then stop.
 **Reads:** plan.md, and the code.
 
 **Writes:** the code, and updates the task status in plan.md.
+
+In Claude Code, use the `builder` subagent instead of this prompt (see `claude-code/`).
 
 **Prompt:**
 
