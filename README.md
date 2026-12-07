@@ -2,11 +2,12 @@
 
 A small, reusable "AI product team" for Claude Projects: an Idea chat, then 3 roles (Critic, Planner, Builder), plus a one-time Archivist for existing projects. Each step runs in a fresh chat, reads only the markdown files it needs, writes one file, and hands off to the next. The owner approves every step.
 
-The point is fresh context, not personality: a Critic that never saw the Idea chat judges the idea without bias.
+The five: Archivist, Idea chat, Critic, Planner, Builder. The point is fresh context, not personality: a Critic that never saw the Idea chat judges the idea without bias.
 
 - `charter.md`: rules for every step. Paste into a Claude Project's instructions.
 - `team.md`: the role prompts.
 - `templates/`: context.md, idea.md, evaluation.md, plan.md, decisions.md.
+- `profiles/`: one file per role. Each role reads only its own and proposes new lessons at the end, so every role gets used to you separately, across all projects.
 
 ## Flow
 
@@ -41,7 +42,10 @@ Install once, for all your repos:
 ```bash
 git clone https://github.com/<you>/fabulous-5 && cd fabulous-5
 mkdir -p ~/.claude/agents && cp claude-code/agents/*.md ~/.claude/agents/
+mkdir -p ~/.claude/fabulous-5 && ln -s "$PWD/profiles" ~/.claude/fabulous-5/profiles
 ```
+
+The link keeps one set of profiles for every repo; commit and push them from this folder so they follow you.
 
 In each project repo:
 
