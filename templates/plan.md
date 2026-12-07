@@ -1,6 +1,13 @@
 # Plan
 
-_Written by the Planner._
+_Written by the Planner. The Builder updates task status._
+
+## How it works
+(components, data and where it lives, a simple diagram if useful)
+
+## Stack and costs (€/month)
+
+## RGPD and security
 
 ## Milestones
 
@@ -9,4 +16,4 @@ _Written by the Planner._
 |---|---|---|---|
 | 1 | | | todo |
 
-## Notes for next role
+## Handoff to next role

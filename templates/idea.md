@@ -1,18 +1,19 @@
 # Idea
 
-_Written by the Brainstormer._
+_Written at the end of the Idea chat._
 
 ## The idea in one sentence
 
+## Where it came from
+(reel link and short summary of the analysis, or the owner's own idea)
+
 ## Problem it solves, and for whom
 
-## Options considered
-1.
-2.
-3.
+## What the first version does
 
-## Chosen option and why
+## Out of scope for now
 
-## What success looks like
-
-## Notes for next role
+## Handoff to next role
+- Decided:
+- Still open:
+- Critic should look hard at:
