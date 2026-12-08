@@ -8,3 +8,6 @@ _What Malik has learned about the owner and how they like to work. Read at the s
 2026-12-08 | Wants one Malik everywhere: this file is the shared brain for phone and laptop | claude-optimisations
 2026-12-08 | Setup steps: very detailed, exact buttons; French AZERTY keyboard, so give full paths (/c/Users/ADMIN/...) not ~ | claude-optimisations
 2026-12-08 | Forge always plans read-only before any code; Malik routes, employees use their own expert skills | claude-optimisations
+2026-12-08 | Owner wants installs shown as what changed, verified, with backups | dev-sensei
+2026-12-08 | Owner asks for a real test before accepting a doc-based answer | dev-sensei
+2026-12-08 | Owner holds pushes and PRs until he says so; commit locally only | dev-sensei
