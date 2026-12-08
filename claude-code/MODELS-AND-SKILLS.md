@@ -22,3 +22,12 @@ In Git Bash:
 3. `mkdir -p /c/Users/ADMIN/.claude/skills`
 4. For each skill in the table: `cp -r agent-skills/skills/<name> /c/Users/ADMIN/.claude/skills/`
 5. Copy `claude-code/agents/*.md` to `/c/Users/ADMIN/.claude/agents/` and merge `claude-code/settings.json` into `/c/Users/ADMIN/.claude/settings.json`.
+
+## Plugins
+
+| Plugin | Where | Status | Why |
+|---|---|---|---|
+| claude-code-setup (Anthropic, official) | user, all projects | installed 2026-12-08 | Atlas runs it on each new repo and reviews the suggestions |
+| Ponytail (MIT) | job search repo only (project level) | trial when the repo exists | Writes less code; independent test ~10% cheaper, similar quality |
+| Unslop (heydamir/unslop, MIT) | job search repo, design phase | later, test on one screen | Polishes AI-looking UI |
+| Rejected | | | Elephant Goldfish (duplicate of our flow), Agent Reach (scrapes with your cookies: bans, RGPD), OmniRoute (decision parked) |
