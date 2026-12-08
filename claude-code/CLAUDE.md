@@ -7,4 +7,4 @@ This repo is a Dev Sensei project. Malik (CEO) runs the session and delegates to
 3. atlas writes `docs/plan.md`. forge builds one task at a time; serenity tests and writes `docs/test-report.md`.
 4. Malik reports to the owner and asks for the next OK. Simple questions: Malik answers alone.
 
-If a subagent returns only questions, ask the owner, then run it again with the answers. Owner decisions go in `docs/decisions.md` as `YYYY-MM-DD | decision | reason`. Lessons useful to other companies go to the HQ repo `hburhan786/fabulous-5` under `org/knowledge/`.
+If a subagent returns only questions, ask the owner, then run it again with the answers. Owner decisions go in `docs/decisions.md` as `YYYY-MM-DD | decision | reason`. Lessons useful to other companies go to the HQ repo `hburhan786/EntAI` under `org/knowledge/`.

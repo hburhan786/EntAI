@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dev Sensei city</title>
 <meta name="claude:search" content="A realistic 3D city map of an AI company group: a glass headquarters tower with floors of robot employees at their desks, a branch company under construction and empty lots for future ideas. Orbit the city by day or night, click a building for its performance and what it built, or click an employee for their role, growth and work. Like a city builder or a digital twin of a company.">
+<script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access"]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
 <style>
@@ -56,6 +57,11 @@ code{background:rgba(255,255,255,.1);padding:2px 6px;border-radius:6px;font-size
 .repo a,.link{color:var(--acc)}.link{background:none;border:0;padding:0;font:600 14px Inter,sans-serif;cursor:pointer;text-decoration:underline;margin-top:14px}
 #ctrl{left:50%;bottom:14px;transform:translateX(-50%);padding:8px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 28px)}
 #time{display:flex;gap:4px}#ctrl button[aria-pressed=true]{background:var(--acc);color:#04121c;border-color:var(--acc)}
+#live{display:inline-flex;align-items:center;gap:6px;color:var(--mute);font-size:12.5px;padding:0 6px;white-space:nowrap}#live i{width:8px;height:8px;border-radius:50%;background:#64748b}#live[data-on=true] i{background:#34d399;box-shadow:0 0 8px #34d399}
+#livebtn{background:var(--acc)!important;color:#04121c!important;border-color:var(--acc)!important}
+.tag.co em{font-style:normal;color:#34d399;font-size:12px;font-weight:700}.tag.co em:empty{display:none}
+.tag.person.busy::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:#34d399;margin-right:5px;box-shadow:0 0 6px #34d399}
+.plive{margin:8px 0 0;padding:6px 10px;border-radius:10px;background:rgba(255,255,255,.07);font-weight:600;font-size:13.5px}.plive[data-on=true]{background:rgba(52,211,153,.16);color:#6ee7b7}
 #clock,#asof{color:var(--mute);font-size:12px;padding:0 6px;white-space:nowrap}
 #hint{position:fixed;right:18px;top:22px;color:rgba(255,255,255,.75);font-size:12px;text-shadow:0 1px 3px #000;z-index:4}
 #loader{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#16263b,#070b13);transition:opacity .6s}
@@ -63,7 +69,7 @@ code{background:rgba(255,255,255,.1);padding:2px 6px;border-radius:6px;font-size
 #bar{height:6px;border-radius:6px;background:rgba(255,255,255,.12);overflow:hidden}#bar i{display:block;height:100%;width:5%;background:var(--acc);transition:width .4s}#loadtxt{color:var(--mute);margin-top:10px;font-size:13px}
 body:has(#panel.open) #hint{display:none}@media(max-width:1100px){#hint{display:none}}
 @media(max-width:760px){#panel{top:auto;left:8px;right:8px;bottom:8px;width:auto;height:62vh;transform:translateY(calc(100% + 20px))}#panel.open{transform:none}
-#ctrl{bottom:auto;top:auto;bottom:8px;left:8px;right:8px;transform:none;max-width:none;justify-content:center;padding:6px}#ctrl button{padding:0 10px}#clock{display:none}body:has(#panel.open) #ctrl{display:none}#hint{display:none}#dir{top:76px;left:8px;right:8px;width:auto;max-height:calc(100vh - 150px)}#brand{left:8px;top:8px;right:8px;padding:10px 12px}#brand p{display:none}#brand h1{font-size:17px}#asof{display:none}#brand>div{flex:1}}
+#ctrl{bottom:auto;top:auto;bottom:8px;left:8px;right:8px;transform:none;max-width:none;justify-content:center;padding:6px}#ctrl button{padding:0 10px}#clock{display:none}#live span{display:none}#live{padding:0 4px}body:has(#panel.open) #ctrl{display:none}#hint{display:none}#dir{top:76px;left:8px;right:8px;width:auto;max-height:calc(100vh - 150px)}#brand{left:8px;top:8px;right:8px;padding:10px 12px}#brand p{display:none}#brand h1{font-size:17px}#asof{display:none}#brand>div{flex:1}}
 @media(prefers-reduced-motion:reduce){#panel{transition:none}}
 </style>
 </head>
@@ -73,7 +79,7 @@ body:has(#panel.open) #hint{display:none}@media(max-width:1100px){#hint{display:
 <header id="brand" class="hud"><div><h1>Dev Sensei city</h1><p>HQ, branch companies and ideas · <span id="asof"></span></p></div><button id="dirbtn" aria-label="Open directory">Directory</button><button id="homebtn" aria-label="Back to city view">City</button></header>
 <nav id="dir" class="hud" aria-label="Directory"><input id="q" type="search" placeholder="Search companies and people" autocomplete="off"><div id="dirlist"></div></nav>
 <aside id="panel" class="hud" aria-live="polite"><button id="close" aria-label="Close">×</button><div id="pbody"></div></aside>
-<div id="ctrl" class="hud"><div id="time" role="group" aria-label="Time of day"><button data-mode="live">Live</button><button data-mode="day">Day</button><button data-mode="dusk">Dusk</button><button data-mode="night">Night</button></div><span id="clock"></span><button id="qual"></button></div>
+<div id="ctrl" class="hud"><div id="time" role="group" aria-label="Time of day"><button data-mode="live">Live</button><button data-mode="day">Day</button><button data-mode="dusk">Dusk</button><button data-mode="night">Night</button></div><span id="clock"></span><span id="live" data-on="false"><i></i><span>Live status off</span></span><button id="livebtn" hidden></button><button id="qual"></button></div>
 <div id="hint">Drag to orbit · right-drag to pan · scroll to zoom · click a building or a robot</div>
 <div id="loader"><div><h2>Dev Sensei city</h2><div id="bar"><i></i></div><p id="loadtxt">Pouring the streets</p></div></div>
 <script id="data" type="application/json">__DATA__</script>

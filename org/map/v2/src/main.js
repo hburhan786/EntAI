@@ -562,66 +562,124 @@ composer.addPass(new RenderPass(scene, camera));
 const bloom = new UnrealBloomPass(new THREE.Vector2(wrap.clientWidth / 2, wrap.clientHeight / 2), 0.3, 0.35, 0.85);
 composer.addPass(bloom); composer.addPass(new OutputPass());
 
-// ---------- robots ----------
+// ---------- robots: a small world of AI employees ----------
 const mixers = []; const robots = {};
 const holoMat = new THREE.MeshStandardMaterial({ color: 0x7fd8ff, emissive: 0x3ab7ff, emissiveIntensity: 0.9, transparent: true, opacity: 0.45, depthWrite: false });
-function seatsFor(companyId) {
-  const s = {
-    malik: [5, 4, -2.6, Math.PI, 'stand'], plato: [1, -1.5, 3.4, Math.PI, 'sit'], atlas: [3, 4, 3.6, Math.PI, 'sit'],
-    forge: [2, -6, 2.8, Math.PI, 'sit'], serenity: [2, 6, 0.6, Math.PI, 'stand'], nova: [4, -2.2, -5.5, Math.PI * 0.65, 'stand'], rex: [4, 2.2, -5.5, -Math.PI * 0.65, 'stand'],
-    'ft-manager': [0, -6, 2, 0, 'stand'], 'ft-scout': [0, -2, 2, 0, 'stand'], 'ft-quill': [0, 2, 2, 0, 'stand'], 'ft-radar': [0, 6, 2, 0, 'stand'],
-  };
-  return s;
+const SEATS = {
+  malik: [5, 4, -2.6, Math.PI, 'stand'], plato: [1, -1.5, 3.4, Math.PI, 'sit'], atlas: [3, 4, 3.6, Math.PI, 'sit'],
+  forge: [2, -6, 2.8, Math.PI, 'sit'], serenity: [2, 6, 0.6, Math.PI, 'stand'], nova: [4, -2.2, -5.5, Math.PI * 0.65, 'stand'], rex: [4, 2.2, -5.5, -Math.PI * 0.65, 'stand'],
+  'ft-manager': [0, -6, 2, 0, 'stand'], 'ft-scout': [0, -2, 2, 0, 'stand'], 'ft-quill': [0, 2, 2, 0, 'stand'], 'ft-radar': [0, 6, 2, 0, 'stand'],
+};
+const GESTURE = { malik: 'ThumbsUp', serenity: 'Yes', nova: 'Yes', rex: 'No', atlas: 'Yes', forge: 'Yes', plato: 'Yes' };
+const ringGeo = new THREE.RingGeometry(0.55, 0.75, 40).rotateX(-Math.PI / 2);
+function play(r, name, { once = false, fade = 0.35 } = {}) {
+  const a = r.mixer.clipAction(r.clips[name]);
+  if (r.action === a && !once) return a;
+  a.reset(); a.setLoop(once ? THREE.LoopOnce : THREE.LoopRepeat); a.clampWhenFinished = once;
+  if (r.action) a.crossFadeFrom(r.action, fade, false);
+  a.play(); r.action = a; return a;
 }
 async function loadRobots() {
   const gltf = await new GLTFLoader().parseAsync(robotBytes.buffer.slice(robotBytes.byteOffset, robotBytes.byteOffset + robotBytes.byteLength), '');
   const base = gltf.scene; const clips = Object.fromEntries(gltf.animations.map(a => [a.name, a]));
   const bb = new THREE.Box3().setFromObject(base); const scale = 1.75 / (bb.max.y - bb.min.y);
-  const seats = seatsFor();
   for (const [id, p] of Object.entries(people)) {
-    const seat = seats[id]; if (!seat) continue;
+    const seat = SEATS[id]; if (!seat) continue;
     const O = companyObjs[p.company]; if (!O) continue;
     const [floor, x, z, rot, pose] = seat;
     const fl = O.floors[floor] || O.floors[0];
     const r = SkeletonUtils.clone(base); r.scale.setScalar(scale);
-    const holder = new THREE.Group(); holder.position.set(x, 0.36, z); holder.rotation.y = rot; fl.add(holder); holder.add(r);
+    const holder = new THREE.Group(); fl.add(holder); holder.add(r);
+    const glowMats = [];
     r.traverse(o => {
       if (!o.isMesh) return; o.castShadow = true; o.frustumCulled = false;
       if (p.proposed) { o.material = holoMat; return; }
       o.material = o.material.clone();
-      if (o.material.name === 'Main') { o.material.color.set(p.color || '#cccccc'); o.material.metalness = 0.15; o.material.roughness = 0.5; }
+      if (o.material.name === 'Main') { o.material.color.set(p.color || '#cccccc'); o.material.metalness = 0.15; o.material.roughness = 0.5; o.material.emissive.set(p.color || '#ffffff'); o.material.emissiveIntensity = 0; glowMats.push(o.material); }
     });
-    if (pose === 'sit') {
-      const ds = deskSet(fl, x, 0.36, z - 1.05, rot === Math.PI ? 0 : rot);
-      chair(fl, x, 0.36, z, rot + Math.PI);
-      holder.rotation.y = rot; holder.position.y = 0.36 + 0.02;
-      holder.position.z = z - 0.15;
-    }
+    const home = new THREE.Vector3(x, 0.38, pose === 'sit' ? z - 0.15 : z);
+    if (pose === 'sit') { deskSet(fl, x, 0.36, z - 1.05, 0); chair(fl, x, 0.36, z, rot + Math.PI); }
+    holder.position.copy(home); holder.rotation.y = rot;
+    const ring = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: p.color || 0x7fd8ff, transparent: true, opacity: 0, depthWrite: false }));
+    ring.position.y = 0.03; holder.add(ring);
     const mixer = new THREE.AnimationMixer(r); mixers.push(mixer);
-    const idle = mixer.clipAction(pose === 'sit' ? clips.Sitting : clips.Idle);
-    if (pose === 'sit') { idle.setLoop(THREE.LoopOnce); idle.clampWhenFinished = true; }
-    idle.time = Math.random() * 2; idle.play();
-    const R2 = { holder, mixer, clips, pose, p, idle };
-    if (p.pose === 'yes' || p.pose === 'no' || id === 'malik' || id === 'serenity') R2.gesture = id === 'malik' ? 'ThumbsUp' : id === 'serenity' ? 'Yes' : p.pose === 'yes' ? 'Yes' : 'No';
-    R2.next = rnd(2, 6);
+    const R2 = { id, holder, mixer, clips, pose, p, home, homeRot: rot, floorW: O.W || 20, floorD: O.D || 20, glowMats, ring,
+      working: false, mode: 'home', timer: rnd(3, 12), target: null, gesture: GESTURE[id] };
+    if (pose === 'sit') { const a = play(R2, 'Sitting', { once: true, fade: 0 }); a.time = 2; } else play(R2, 'Idle', { fade: 0 });
     robots[id] = R2;
-    // pick target
     const pk = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.8, 2.2, 8), new THREE.MeshBasicMaterial({ visible: false }));
     pk.position.y = 1.1; holder.add(pk); pk.userData.pick = { kind: 'person', id }; pickables.push(pk);
-    R2.label = label(p.proposed ? p.name.replace('Proposed: ', '') + ' (proposed)' : p.name, 'person' + (p.proposed ? ' proposed' : ''), holder, pose === 'sit' ? 1.75 : 2.3, () => select('person', id));
+    R2.label = label(p.proposed ? p.name.replace('Proposed: ', '') + ' (proposed)' : p.name, 'person' + (p.proposed ? ' proposed' : ''), holder, 2.05, () => select('person', id));
     R2.label.co = p.company; R2.label.floor = floor; p.floor = floor;
   }
 }
-function gestures(dt) {
-  for (const r of Object.values(robots)) {
-    if (!r.gesture) continue; r.next -= dt;
-    if (r.next <= 0) {
-      r.next = rnd(5, 10);
-      const a = r.mixer.clipAction(r.clips[r.gesture]); a.reset().setLoop(THREE.LoopOnce); a.clampWhenFinished = false;
-      a.crossFadeFrom(r.idle, 0.3, false).play();
-      setTimeout(() => { r.idle.reset().play(); r.idle.crossFadeFrom(a, 0.4, false); }, (r.clips[r.gesture].duration - 0.4) * 1000);
-    }
+function pickWander(r) {
+  const hw = r.floorW / 2 - 2.2, hd = r.floorD / 2 - 2.2;
+  for (let i = 0; i < 8; i++) {
+    const t = new THREE.Vector3(THREE.MathUtils.clamp(r.home.x + rnd(-6, 6), -hw, hw), r.home.y, THREE.MathUtils.clamp(r.home.z + rnd(-2, 6), -hd + 2.5, hd));
+    if (t.distanceTo(r.home) > 2) return t;
   }
+  return r.home.clone().add(new THREE.Vector3(1.5, 0, 2));
+}
+function walkTo(r, t, then) { r.target = t; r.then = then; r.mode = 'walk'; play(r, 'Walking', { fade: 0.25 }); }
+function arriveHome(r) {
+  r.holder.position.copy(r.home);
+  r.mode = 'home'; r.turnTo = r.homeRot;
+  if (r.pose === 'sit') play(r, 'Sitting', { once: true, fade: 0.4 }); else play(r, 'Idle');
+  r.timer = r.working ? rnd(4, 8) : rnd(8, 20);
+}
+function updateRobots(dt) {
+  const t = performance.now() / 1000;
+  for (const r of Object.values(robots)) {
+    // glow while working
+    const g = r.working ? 0.35 + 0.25 * Math.sin(t * 3) : 0;
+    for (const m of r.glowMats) m.emissiveIntensity += (g - m.emissiveIntensity) * Math.min(1, dt * 6);
+    r.ring.material.opacity += ((r.working ? 0.55 + 0.25 * Math.sin(t * 3) : 0) - r.ring.material.opacity) * Math.min(1, dt * 6);
+    if (r.p.proposed) continue;
+    if (r.turnTo != null) { let d = r.turnTo - r.holder.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); r.holder.rotation.y += d * Math.min(1, dt * 6); if (Math.abs(d) < 0.01) r.turnTo = null; }
+    if (r.mode === 'walk') {
+      const pos = r.holder.position, to = r.target.clone().sub(pos); to.y = 0; const dist = to.length();
+      if (dist < 0.08) { r.target = null; const then = r.then; r.then = null; then ? then() : null; continue; }
+      const step = Math.min(dist, (r.working ? 1.7 : 1.1) * dt); pos.addScaledVector(to.normalize(), step);
+      r.turnTo = Math.atan2(to.x, to.z);
+      continue;
+    }
+    r.timer -= dt; if (r.timer > 0) continue;
+    if (r.working) {
+      if (r.mode !== 'home') { walkTo(r, r.home.clone(), () => arriveHome(r)); continue; }
+      r.timer = rnd(5, 9);
+      if (r.pose !== 'sit' && r.gesture) { play(r, r.gesture, { once: true, fade: 0.3 }); setTimeout(() => r.mode === 'home' && r.working && play(r, 'Idle', { fade: 0.4 }), (r.clips[r.gesture].duration - 0.3) * 1000); }
+      continue;
+    }
+    // idle life: stretch the legs, look around, come back
+    if (r.mode === 'home') { walkTo(r, pickWander(r), () => { r.mode = 'stop'; play(r, Math.random() < 0.3 && r.gesture ? r.gesture : 'Idle', { once: false }); r.timer = rnd(3, 7); }); }
+    else if (r.mode === 'stop') { if (Math.random() < 0.4) walkTo(r, pickWander(r), () => { r.mode = 'stop'; play(r, 'Idle'); r.timer = rnd(3, 7); }); else walkTo(r, r.home.clone(), () => arriveHome(r)); }
+  }
+}
+
+// ---------- live status: who is working right now ----------
+const status = { agents: {}, updated: null, source: 'none' };
+const STALE = 45 * 60 * 1000;
+function isWorking(id) { const a = status.agents[id]; return !!a && a.state === 'working' && Date.now() - Date.parse(a.since || 0) < STALE; }
+function applyStatus(v, source) {
+  if (!v || typeof v !== 'object' || typeof v.agents !== 'object' || !v.agents) return;
+  status.agents = v.agents; status.updated = v.updated || null; status.source = source;
+  for (const r of Object.values(robots)) {
+    const w = isWorking(r.id);
+    if (w !== r.working) { r.working = w; r.timer = 0; if (w && r.mode === 'home' && r.pose === 'sit') r.timer = 2; }
+    r.label.el.classList.toggle('busy', w);
+  }
+  refreshLiveUi();
+}
+function workingIn(companyId) { return Object.values(people).filter(p => p.company === companyId && !p.proposed && isWorking(p.id)).map(p => p.name); }
+function refreshLiveUi() {
+  const el = $('#live'); const n = Object.keys(people).filter(isWorking).length;
+  const when = status.updated ? new Date(status.updated) : null;
+  const ago = when ? Math.max(0, Math.round((Date.now() - when) / 60000)) : null;
+  el.dataset.on = status.source !== 'none';
+  el.querySelector('span').textContent = status.source === 'none' ? 'Live status off' : n ? `${n} working now` : `All idle${ago != null ? ' · ' + (ago < 1 ? 'just now' : ago + ' min ago') : ''}`;
+  for (const L of labels) if (L.co && L.cls === 'co') { const w = workingIn(L.co); L.el.querySelector('em').textContent = w.length ? `● ${w.length} working` : ''; }
+  if (selected) refreshPanelLive();
 }
 
 // ---------- company labels ----------
@@ -630,7 +688,7 @@ for (const [id, O] of Object.entries(companyObjs)) {
   const name = c ? c.name : idea.name; const kind = c ? (c.type === 'hq' ? 'Headquarters' : c.type === 'tool' ? 'Tool · ' + c.status : 'Branch · ' + c.status) : 'Idea';
   const anchor = new THREE.Object3D(); anchor.position.copy(O.center); scene.add(anchor);
   const L = label('', 'co', anchor, O.height + (id === 'dev-sensei' ? 34 : 6), () => select(c ? 'company' : 'idea', id));
-  L.el.innerHTML = `<b>${esc(name)}</b><small>${esc(kind)}</small>`;
+  L.el.innerHTML = `<b>${esc(name)}</b><small>${esc(kind)}</small><em></em>`; L.co = id;
 }
 
 // ---------- selection, camera flights ----------
@@ -696,7 +754,7 @@ function panelCompany(id, floor) {
   const growth = hired.length ? hired.map(s => `<li><span>${personChip(s)}</span><small>${esc(people[s].memory || 'No learning log yet')}</small></li>`).join('') : '<li class="muted">No employees hired yet.</li>';
   $('#pbody').innerHTML = `
     <p class="kicker">${esc(c.type === 'hq' ? 'Headquarters' : c.type === 'tool' ? 'Tool' : 'Branch company')} · <span class="st st-${esc(c.status.replace(/\s/g, '-'))}">${esc(c.status)}</span></p>
-    <h2>${esc(c.name)}</h2><p class="lead">${esc(c.tagline || c.mission)}</p>
+    <h2>${esc(c.name)}</h2><p class="lead">${esc(c.tagline || c.mission)}</p><p id="plive" class="plive"></p>
     <h3>How it's doing</h3><div class="stats">${(c.metrics || []).map(stat).join('')}</div>
     <h3>What it does</h3><ul class="dots">${(c.does || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
     <h3>What it built</h3><ul class="built">${(c.built || []).map(b => `<li><b>${esc(b.what)}</b><small>${esc(b.when)} · ${esc(b.status)}</small></li>`).join('')}</ul>
@@ -718,7 +776,7 @@ function panelPerson(id) {
   const floorName = c?.floors?.[p.floor] || '';
   $('#pbody').innerHTML = `
     <p class="kicker"><span class="dot" style="background:${esc(p.color || '#7fd8ff')}"></span>${esc(levelName[p.level] || p.level)} · ${esc(c?.name || '')}${floorName ? ' · ' + esc(floorName) : ''}</p>
-    <h2>${esc(p.name)}</h2><p class="role">${esc(p.role)}</p>
+    <h2>${esc(p.name)}</h2><p class="role">${esc(p.role)}</p><p id="plive" class="plive"></p>
     ${p.proposed ? '<p class="note">Proposed hire, not working yet. Approve it with Malik to bring this employee to life.</p>' : ''}
     <p class="lead">${esc(p.persona)}</p>
     ${p.worksOn ? `<h3>Works on</h3><p>${esc(p.worksOn)}</p>` : ''}
@@ -730,7 +788,21 @@ function panelPerson(id) {
   openPanel();
 }
 function offset(on) { const w = wrap.clientWidth, h = wrap.clientHeight; if (on && w < 760) camera.setViewOffset(w, h, 0, h * 0.26, w, h); else camera.clearViewOffset(); }
-function openPanel() { offset(true); $('#panel').classList.add('open'); $('#panel').scrollTop = 0; $('#pbody').scrollTop = 0; }
+function refreshPanelLive() {
+  const el = document.getElementById('plive'); if (!el || !selected) return;
+  let txt = '', on = false;
+  if (selected.kind === 'person') {
+    const p = people[selected.id]; const a = status.agents[selected.id];
+    if (p.proposed) txt = '';
+    else if (isWorking(selected.id)) { on = true; txt = 'Working now' + (a.project ? ' on ' + a.project : '') + ' · since ' + new Date(a.since).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); }
+    else if (status.source !== 'none') txt = 'Idle' + (a?.since ? ' · last active ' + new Date(a.since).toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' }) : ' · no work recorded yet');
+  } else if (selected.kind === 'company') {
+    const w = workingIn(selected.id); on = w.length > 0;
+    txt = on ? 'Working now: ' + w.join(', ') : status.source !== 'none' ? 'Nobody working right now' : '';
+  }
+  el.textContent = txt; el.dataset.on = on; el.hidden = !txt;
+}
+function openPanel() { offset(true); refreshPanelLive(); $('#panel').classList.add('open'); $('#panel').scrollTop = 0; $('#pbody').scrollTop = 0; }
 $('#panel').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.person) select('person', b.dataset.person);
@@ -796,7 +868,7 @@ function frame() {
   controls.update();
   if (!reduce) { updateCars(dt); for (const j of cranes) j.rotation.y = Math.sin(tAcc * 0.12) * 1.1; }
   for (const m of mixers) m.update(dt);
-  gestures(dt);
+  updateRobots(dt);
   for (const b of blinkers) b.material.emissiveIntensity = (Math.sin(tAcc * 3) > 0.6) ? 5 : 0.3;
   sun.target.position.copy(controls.target); sun.target.position.y = 0;
   if (sun.intensity > 0) { const d = sun.position.clone().normalize().multiplyScalar(400); sun.position.copy(controls.target).add(d); }
@@ -815,20 +887,76 @@ function frame() {
   requestAnimationFrame(frame);
 }
 
-// ---------- live data (optional) ----------
-async function live() {
-  try {
-    if (!window.claude?.use) return;
-    const db = await window.claude.use('db'); if (!db) return;
-    const snap = await db.doc('map/live').get(); if (!snap || !snap.exists) return; const v = snap.data();
-    if (!v || typeof v !== 'object') return;
-    if (v.companies) for (const [id, c] of Object.entries(v.companies)) if (companies[id]) Object.assign(companies[id], c);
-    if (v.people) for (const [id, p] of Object.entries(v.people)) if (people[id]) Object.assign(people[id], p);
-    if (typeof v.knowledgeEntries === 'number') F.knowledgeEntries = v.knowledgeEntries;
-    if (v.asOf) $('#asof').textContent = 'Data as of ' + v.asOf;
-    if (selected) select(selected.kind, selected.id);
-  } catch (e) { /* stay on built-in data */ }
+// ---------- live data: built-in facts, database overrides, and live status ----------
+let statusText = '';
+async function liveData() {
+  if (!window.claude?.use) return;
+  let db = null;
+  try { db = await window.claude.use('db'); } catch (e) {}
+  if (db) {
+    try {
+      const snap = await db.doc('map/live').get();
+      if (snap && snap.exists) { const v = snap.data();
+        if (v.companies) for (const [id, c] of Object.entries(v.companies)) if (companies[id]) Object.assign(companies[id], c);
+        if (v.people) for (const [id, p] of Object.entries(v.people)) if (people[id]) Object.assign(people[id], p);
+        if (typeof v.knowledgeEntries === 'number') F.knowledgeEntries = v.knowledgeEntries;
+        if (v.asOf) $('#asof').textContent = 'Data as of ' + v.asOf;
+        if (selected) select(selected.kind, selected.id);
+      }
+    } catch (e) {}
+  }
+  // On the laptop: the installed desktop app reads the status file written by Claude Code hooks
+  let desktop = null;
+  try { desktop = await window.claude.use('desktop'); } catch (e) {}
+  const btn = $('#livebtn');
+  if (desktop?.fs) {
+    const start = () => { btn.hidden = true; pollFile(desktop, db); };
+    let st = 'unavailable'; try { st = await desktop.permissions.state('full-access'); } catch (e) {}
+    if (st === 'granted') start();
+    else if (st === 'prompt' || st === 'denied') {
+      btn.hidden = false; btn.textContent = 'Connect live status';
+      btn.onclick = async () => { try { if (st === 'denied') await desktop.permissions.manage(); else await desktop.permissions.request(['full-access']); st = await desktop.permissions.state('full-access'); if (st === 'granted') start(); } catch (e) {} };
+    }
+    try { desktop.app.dock.setIcon(appIcon()).catch(() => {}); } catch (e) {}
+  } else if (desktop?.install) {
+    try {
+      const s = await desktop.install.state();
+      if (s === 'available' || (s === 'installed' && desktop.install.open)) {
+        btn.hidden = false; btn.textContent = s === 'available' ? 'Install app for live status' : 'Open the app';
+        btn.onclick = () => desktop.install[s === 'available' ? 'request' : 'open']().catch(() => {});
+      }
+    } catch (e) {}
+  }
+  // Everywhere else (phone, browser): follow the status the laptop app publishes
+  if (db && !desktop?.fs) {
+    try { db.doc('map/status').onSnapshot(snap => { if (snap.exists) applyStatus(snap.data(), 'cloud'); }, () => {}); } catch (e) {}
+  }
 }
+async function pollFile(desktop, db) {
+  let last = '';
+  const tick = async () => {
+    try {
+      let txt = await desktop.fs.readFile('~/.dev-sensei/status.json', 'utf8');
+      txt = txt.replace(/^\uFEFF/, '');
+      if (txt !== last) {
+        last = txt; const v = JSON.parse(txt); applyStatus(v, 'laptop');
+        if (db) { const agents = {}; for (const [k, a] of Object.entries(v.agents || {})) if (/^[a-z0-9_-]{1,40}$/.test(k)) agents[k] = { state: String(a.state || ''), since: String(a.since || ''), project: String(a.project || '').slice(0, 60) };
+          db.doc('map/status').set({ agents, updated: String(v.updated || new Date().toISOString()) }).catch(() => {}); }
+      } else refreshLiveUi();
+    } catch (e) { if (String(e.message).startsWith('ENOENT')) { status.source = 'laptop'; refreshLiveUi(); } }
+  };
+  await tick(); setInterval(tick, 2000);
+}
+function appIcon() {
+  const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
+  const grd = g.createLinearGradient(0, 0, 0, 256); grd.addColorStop(0, '#16304d'); grd.addColorStop(1, '#070b13');
+  g.fillStyle = grd; g.beginPath(); g.roundRect(8, 8, 240, 240, 48); g.fill();
+  const bars = [[40, 150, 36, 70], [86, 90, 46, 130], [142, 120, 36, 100], [188, 160, 30, 60]];
+  for (const [x, y, w, h] of bars) { g.fillStyle = '#5fd0ff'; g.fillRect(x, y, w, h); g.fillStyle = 'rgba(255,230,160,.9)'; for (let yy = y + 10; yy < y + h - 8; yy += 16) for (let xx = x + 7; xx < x + w - 6; xx += 12) if ((xx + yy) % 3) g.fillRect(xx, yy, 5, 7); }
+  g.fillStyle = '#ff3b3b'; g.beginPath(); g.arc(109, 78, 6, 0, 7); g.fill();
+  return c.toDataURL('image/png');
+}
+setInterval(() => { if (status.source !== 'none') applyStatus({ agents: status.agents, updated: status.updated }, status.source); }, 60000);
 
 // ---------- start ----------
 setProgress(0.5, 'Lighting the city');
@@ -843,5 +971,5 @@ loadRobots().catch(e => console.error(e)).finally(() => {
   if (h && people[h]) select('person', h); else if (h && companyObjs[h]) select(companies[h] ? 'company' : 'idea', h);
 });
 frame();
-live();
+liveData();
 }
