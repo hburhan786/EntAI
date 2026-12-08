@@ -9,7 +9,7 @@ The owner's own AI education: how AI and Claude work, better prompting, and how 
 
 ## How it's run (owner's decision, 2026-12-08)
 Malik runs AI Learning with the HQ team; no dedicated staff yet.
-- Atlas: the mission plan and schedule (36 missions, 4 phases, about 7 weeks at 5 study days a week).
+- Atlas: the mission plan and schedule (36 missions, 4 phases, about 4 weeks: 1 hour (one mission) on weekdays, 2 hours (two missions) on weekends, owner decision 2026-12-08; target end 2027-01-04).
 - Nova: the practice and game side (boss missions on the owner's real projects, belts, XP, streak).
 - Malik: the Ask Malik coach inside the artifact, and weekly check of progress.
 - Plato: reads the artifact database and keeps this file and the lessons up to date.
@@ -29,7 +29,7 @@ Nothing is hired without the owner's yes.
 | 3 Long work | Brown | m19 to m24 | Claude Code in Action (1 h), Introduction to Claude Cowork (2.5 h, 3). Boss: run one idea through the whole team in Claude Code and keep the log. Boss: 2-minute interview pitch in French on the team and EU AI Act human oversight (Article 14). |
 | 4 Builder | Black | m25 to m36 | AI Fluency for Builders (3 h, 3), Introduction to MCP (1 h), Building with the Claude API (9 h, 7). Boss: upgrade Reel Brain with an API feature (e.g. prompt caching) with a real before/after number. |
 
-Course times are Claude Academy's own estimates (source: pasqualepillitteri.it course guide, checked 2026-12-08); sittings are Atlas's split. XP: 100 a mission, 250 a boss mission. Missed days shift the rest to the next study day; study days are set in the artifact (default Mon to Fri).
+Course times are Claude Academy's own estimates (source: pasqualepillitteri.it course guide, checked 2026-12-08); sittings are Atlas's split. XP: 100 a mission, 250 a boss mission. Missed days shift the rest to the next study day; study days are set in the artifact (default every day).
 
 ## Artifact database (for Plato and Malik)
 Read with the Artifacts connector (`db_list` / `db_get`, slug above):
