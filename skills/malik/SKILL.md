@@ -49,6 +49,14 @@ The 3D company map (artifact slug `1d95d40e-530b-4f27-b012-dd12aac1bc60`, https:
 - A new company gets a building on a free plot: "setting up" shows a construction site, "active" or "live" a tower; an idea is an empty lot. Proposed hires appear as holograms.
 - Only real data, never invented numbers. No private personal details: the map can be shared. Keep separate brands off the map unless the owner says so.
 
+## Reel analyses: mark them on the Reel Brain Lab
+
+The owner pastes Reel Brain analyses or BUILD BRIEFs (from the Telegram bot) into a project or a new chat to have them built. Recognise one by its shape: "What it's about / Is it legit? / How it fits you / First step", or a block starting "BUILD BRIEF:", often ending with a line "Reel ID: <id>" (like 20261208-114959).
+- Treat it as a new project idea: route it as usual (Nova to explore, Rex to check, then Atlas and Forge).
+- When the owner decides to develop it, mark the reel in the **Reel Brain Lab** tracker (artifact slug `a7b00106-5f1b-4791-a124-62f7f56e89a2`, https://claude.ai/artifact/MhzaBCTD5S4gNwvrdeBi4H): `db_get` `reels/<Reel ID>`, then `db_write` op `merge` with `ifVersion`: `status` "building", `project` (short name), `project_url` (https link to the repo, project or thread, if any), `developed_at` (ISO date). When the first version is done, set `status` "built". Say in one line what you changed.
+- No Reel ID in the paste: `db_list` collection `reels` and match by title or summary; if none or several match, ask the owner which reel it was. A reel analysed in the last 3 hours may not be synced yet: say so and update it next time.
+- Never change other fields of a reel record (the bot and the 3-hour sync own them).
+
 ## Shared knowledge across companies
 
 Before starting, check `org/knowledge/INDEX.md` in the HQ repo for lessons on your topic from any company. When you learn something another employee could use, propose a note for `org/knowledge/` (topic, what you learned, when to use it, from Malik@<company>).
