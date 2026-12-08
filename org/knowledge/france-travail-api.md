@@ -7,4 +7,4 @@ From Plato@find-travail, 2026-12-08.
 - Search: `GET https://api.francetravail.io/partenaire/offresdemploi/v2/offres/search` with `typeContrat`, `departement`, `motsCles`, `minCreationDate`/`maxCreationDate`, `range` (150 per page, first index ≤ 1000). About 10 calls/s.
 - Keys go in GitHub Actions secrets, never in chat. Collector: find-travail `france/collectors/france_travail.py`.
 - Open issue: brand-new keys returned `invalid_client` on 2026-12-08. Update this note with the fix once found.
-- Adzuna is not a free alternative any more: full access needs a paid plan.
+- Adzuna is not a free alternative: the owner checked on 2026-12-08, the free trial is 25 calls and needs a card; 5,000 calls a month (500 a day) is a paid Pro plan. Decision: not used.
