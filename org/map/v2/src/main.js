@@ -24,6 +24,7 @@ for (const c of R.companies) for (const s of c.staff) people[s.id] = { ...s, com
 for (const [id, f] of Object.entries(F.people)) if (people[id]) Object.assign(people[id], f, { company: f.company });
 const companies = {};
 for (const c of R.companies) companies[c.id] = { ...c, ...(F.companies[c.id] || {}) };
+for (const i of R.ideas) companies[i.id] = { id: i.id, name: i.name, type: 'idea', status: 'idea', tagline: i.note, mission: i.note, staff: [] };
 
 // ---------- renderer ----------
 const coarse = matchMedia('(pointer: coarse)').matches || innerWidth < 700;
@@ -219,6 +220,7 @@ function tree(x, z, s = 1) {
   dm.compose(new THREE.Vector3(x, 0.3, z), q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), rnd(0, 6)), new THREE.Vector3(sc, sc, sc));
   trunks.setMatrixAt(ti, dm); crowns.setMatrixAt(ti, dm);
   crowns.setColorAt(ti, col.setHSL(rnd(0.24, 0.33), rnd(0.35, 0.55), rnd(0.25, 0.4))); ti++;
+  trunks.count = crowns.count = ti; trunks.instanceMatrix.needsUpdate = crowns.instanceMatrix.needsUpdate = true; if (crowns.instanceColor) crowns.instanceColor.needsUpdate = true;
 }
 for (const [i, j] of blocks) {
   const cx = i * STEP, cz = j * STEP, e = BLOCK / 2 - 2.2;
@@ -253,7 +255,7 @@ function filler(cx, cz, w, d, h) {
   }
 }
 const nightMats = [];
-const special = { '0,0': 'dev-sensei', '1,-1': 'reel-brain', '-1,0': 'find-travail', '0,1': 'idea-clipping', '1,1': 'idea-trading' };
+const special = { '0,0': 'dev-sensei', '1,-1': 'reel-brain', '-1,0': 'find-travail', '0,1': 'idea-clipping', '1,1': 'idea-trading', '1,0': 'plot', '-1,-1': 'plot', '0,-1': 'plot', '-1,1': 'plot' };
 for (const [i, j] of blocks) {
   if (special[i + ',' + j]) continue;
   const cx = i * STEP, cz = j * STEP; const ring = Math.max(Math.abs(i), Math.abs(j));
@@ -414,9 +416,9 @@ const reel = tower('reel-brain', STEP, -STEP, 20, 18, 3, { tint: 0x9a7bd0, light
   for (const [x, z] of [[-15, -12], [15, -12], [-15, 12], [15, 12]]) tree(STEP + x, -STEP + z);
 }
 
-// --- Find Travail: construction site ---
-{
-  const id = 'find-travail', cx = -STEP, cz = 0, W = 26, Dp = 20;
+// --- construction site for a branch that is setting up ---
+function buildSite(id, cx, cz, name) {
+  const W = 26, Dp = 20;
   const g = new THREE.Group(); g.position.set(cx, 0.3, cz); city.add(g);
   const O = { group: g, center: new THREE.Vector3(cx, 0, cz), height: 2 * FH, glass: [], floors: [], W, D: Dp };
   const dirt = new THREE.MeshStandardMaterial({ color: 0x8a7458, roughness: 1 });
@@ -444,7 +446,7 @@ const reel = tower('reel-brain', STEP, -STEP, 20, 18, 3, { tint: 0x9a7bd0, light
   add(jib, box(1.6, 1, 1.6, M.darkMetal), -22, -18.3, 0);
   crane.userData.jib = jib; cranes.push(jib);
   // fence + banner
-  const banner = textTex([{ text: 'FIND TRAVAIL', size: 130, color: '#0b3a5c' }, { text: 'Opening soon · a Dev Sensei company', size: 54, weight: 600, color: '#0b3a5c' }], { w: 1024, h: 320, bg: '#ffd84a' });
+  const banner = textTex([{ text: name.toUpperCase().slice(0, 18), size: name.length > 12 ? 100 : 130, color: '#0b3a5c' }, { text: 'Opening soon · a Dev Sensei company', size: 54, weight: 600, color: '#0b3a5c' }], { w: 1024, h: 320, bg: '#ffd84a' });
   const bm = new THREE.MeshStandardMaterial({ map: banner, roughness: 0.7 });
   add(g, new THREE.Mesh(new THREE.PlaneGeometry(16, 5), bm), 0, 4, BLOCK / 2 - 3.2, false);
   const fenceMat = new THREE.MeshStandardMaterial({ color: 0x9fa5aa, metalness: 0.6, roughness: 0.5, transparent: true, opacity: 0.55, side: THREE.DoubleSide });
@@ -452,23 +454,61 @@ const reel = tower('reel-brain', STEP, -STEP, 20, 18, 3, { tint: 0x9a7bd0, light
   for (let k = 0; k < 6; k++) add(g, box(1.2, 0.9, 1.2, new THREE.MeshStandardMaterial({ color: 0xe07a1f })), rnd(-20, 20), 0.55, rnd(14, 22));
   const pick = new THREE.Mesh(new THREE.BoxGeometry(W + 4, 3 * FH, Dp + 6), new THREE.MeshBasicMaterial({ visible: false }));
   pick.position.set(cx, 1.5 * FH, cz); pick.userData.pick = { kind: 'company', id }; scene.add(pick); pickables.push(pick);
-  companyObjs[id] = O;
+  O.kind = 'site'; companyObjs[id] = O; return O;
 }
-// --- idea lots ---
-for (const [key, idea] of [['idea-clipping', R.ideas[0]], ['idea-trading', R.ideas[1]]]) {
-  if (!idea) continue;
-  const [i, j] = Object.entries(special).find(([, v]) => v === key)[0].split(',').map(Number);
-  const cx = i * STEP, cz = j * STEP;
-  add(city, box(BLOCK - 4, 0.12, BLOCK - 4, M.grass), cx, 0.32, cz, false, true);
-  const t = textTex([{ text: 'Future site', size: 70, weight: 600, color: '#cbd5e1' }, { text: idea.name, size: 120, color: '#ffffff' }, { text: 'An idea at Dev Sensei', size: 52, weight: 500, color: '#94a3b8' }], { w: 1024, h: 512, bg: '#0f2233' });
-  const bb = new THREE.Group(); bb.position.set(cx, 0.3, cz + 18); city.add(bb);
+// --- idea lot ---
+function buildIdea(id, cx, cz, name) {
+  const lot = new THREE.Group(); city.add(lot);
+  add(lot, box(BLOCK - 4, 0.12, BLOCK - 4, M.grass), cx, 0.32, cz, false, true);
+  const t = textTex([{ text: 'Future site', size: 70, weight: 600, color: '#cbd5e1' }, { text: name.slice(0, 20), size: name.length > 14 ? 90 : 120, color: '#ffffff' }, { text: 'An idea at Dev Sensei', size: 52, weight: 500, color: '#94a3b8' }], { w: 1024, h: 512, bg: '#0f2233' });
+  const bb = new THREE.Group(); bb.position.set(cx, 0.3, cz + 18); lot.add(bb);
   add(bb, box(0.5, 7, 0.5, M.darkMetal), -5, 3.5, 0); add(bb, box(0.5, 7, 0.5, M.darkMetal), 5, 3.5, 0);
   const pan = new THREE.Mesh(new THREE.BoxGeometry(14, 7, 0.3), [M.darkMetal, M.darkMetal, M.darkMetal, M.darkMetal, new THREE.MeshStandardMaterial({ map: t, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.25 }), M.darkMetal]);
   add(bb, pan, 0, 9, 0);
   for (let k = 0; k < 7; k++) tree(cx + rnd(-24, 24), cz + rnd(-24, 8), 1);
   const pick = new THREE.Mesh(new THREE.BoxGeometry(BLOCK - 4, 14, BLOCK - 4), new THREE.MeshBasicMaterial({ visible: false }));
-  pick.position.set(cx, 7, cz); pick.userData.pick = { kind: 'idea', id: idea.id }; scene.add(pick); pickables.push(pick);
-  companyObjs[idea.id] = { group: bb, center: new THREE.Vector3(cx, 0, cz), height: 16, glass: [], floors: [] };
+  pick.position.set(cx, 7, cz); pick.userData.pick = { kind: 'idea', id }; scene.add(pick); pickables.push(pick);
+  const O = { group: lot, center: new THREE.Vector3(cx, 0, cz), height: 16, glass: [], floors: [], kind: 'idea', pick };
+  companyObjs[id] = O; return O;
+}
+// --- a branch company that is running: glass tower with a rooftop name ---
+function buildTowerFor(id, cx, cz, name, staff) {
+  const floors = Math.min(6, Math.max(3, 1 + Math.ceil(staff / 3)));
+  const O = tower(id, cx, cz, 24, 18, floors, { tint: 0x8fb5d0, lights: true });
+  const top = floors * FH + 0.6;
+  const sign = textTex([{ text: name.toUpperCase().slice(0, 16), size: name.length > 10 ? 110 : 150, color: '#ffffff', glow: '#7fd8ff' }], { w: 1024, h: 256 });
+  const sm = new THREE.MeshStandardMaterial({ map: sign, transparent: true, emissive: 0xffffff, emissiveMap: sign, emissiveIntensity: 1 });
+  for (const sd of [-1, 1]) { const pl = new THREE.Mesh(new THREE.PlaneGeometry(14, 3.5), sm); pl.position.set(0, top + 2, sd * 0.05); if (sd < 0) pl.rotation.y = Math.PI; O.group.add(pl); }
+  add(O.group, box(14, 0.4, 0.3, M.darkMetal), 0, top + 0.2, 0);
+  O.kind = 'tower'; return O;
+}
+// --- plots reserved for future companies ---
+const PLOTS = [[1, 0], [-1, -1], [0, -1], [-1, 1]].map(([i, j]) => {
+  const cx = i * STEP, cz = j * STEP, g = new THREE.Group(); city.add(g);
+  add(g, box(BLOCK - 4, 0.12, BLOCK - 4, M.grass), cx, 0.32, cz, false, true);
+  const t = textTex([{ text: 'Reserved', size: 110, color: '#0b3a5c' }, { text: 'for the next Dev Sensei company', size: 54, weight: 600, color: '#0b3a5c' }], { w: 1024, h: 320, bg: '#e8eef3' });
+  const sg = new THREE.Group(); sg.position.set(cx, 0.3, cz + 22); g.add(sg);
+  add(sg, box(0.3, 3, 0.3, M.darkMetal), -3, 1.5, 0); add(sg, box(0.3, 3, 0.3, M.darkMetal), 3, 1.5, 0);
+  add(sg, new THREE.Mesh(new THREE.BoxGeometry(8, 2.5, 0.2), [M.darkMetal, M.darkMetal, M.darkMetal, M.darkMetal, new THREE.MeshStandardMaterial({ map: t }), M.darkMetal]), 0, 3.6, 0);
+  return { cx, cz, group: g, used: false };
+});
+function buildFor(id) {
+  const c = companies[id]; if (!c || companyObjs[id]) return companyObjs[id];
+  const plot = PLOTS.find(p => !p.used); if (!plot) return null;
+  plot.used = true; city.remove(plot.group);
+  const staff = Object.values(people).filter(p => p.company === id && !p.proposed).length;
+  const st = String(c.status || '').toLowerCase();
+  const O = c.type === 'idea' ? buildIdea(id, plot.cx, plot.cz, c.name || id)
+    : /setting|plan|propos|build/.test(st) ? buildSite(id, plot.cx, plot.cz, c.name || id)
+    : buildTowerFor(id, plot.cx, plot.cz, c.name || id, staff);
+  makeCompanyLabel(id);
+  return O;
+}
+buildSite('find-travail', -STEP, 0, 'Find Travail');
+for (const [key, idea] of [['idea-clipping', R.ideas[0]], ['idea-trading', R.ideas[1]]]) {
+  if (!idea) continue;
+  const [i, j] = Object.entries(special).find(([, v]) => v === key)[0].split(',').map(Number);
+  buildIdea(idea.id, i * STEP, j * STEP, idea.name);
 }
 for (const m of [trunks, crowns, poles, heads]) { m.instanceMatrix.needsUpdate = true; city.add(m); }
 if (crowns.instanceColor) crowns.instanceColor.needsUpdate = true;
@@ -579,39 +619,55 @@ function play(r, name, { once = false, fade = 0.35 } = {}) {
   if (r.action) a.crossFadeFrom(r.action, fade, false);
   a.play(); r.action = a; return a;
 }
+let robotBase = null;
 async function loadRobots() {
   const gltf = await new GLTFLoader().parseAsync(robotBytes.buffer.slice(robotBytes.byteOffset, robotBytes.byteOffset + robotBytes.byteLength), '');
-  const base = gltf.scene; const clips = Object.fromEntries(gltf.animations.map(a => [a.name, a]));
-  const bb = new THREE.Box3().setFromObject(base); const scale = 1.75 / (bb.max.y - bb.min.y);
-  for (const [id, p] of Object.entries(people)) {
-    const seat = SEATS[id]; if (!seat) continue;
-    const O = companyObjs[p.company]; if (!O) continue;
-    const [floor, x, z, rot, pose] = seat;
-    const fl = O.floors[floor] || O.floors[0];
-    const r = SkeletonUtils.clone(base); r.scale.setScalar(scale);
-    const holder = new THREE.Group(); fl.add(holder); holder.add(r);
-    const glowMats = [];
-    r.traverse(o => {
-      if (!o.isMesh) return; o.castShadow = true; o.frustumCulled = false;
-      if (p.proposed) { o.material = holoMat; return; }
-      o.material = o.material.clone();
-      if (o.material.name === 'Main') { o.material.color.set(p.color || '#cccccc'); o.material.metalness = 0.15; o.material.roughness = 0.5; o.material.emissive.set(p.color || '#ffffff'); o.material.emissiveIntensity = 0; glowMats.push(o.material); }
-    });
-    const home = new THREE.Vector3(x, 0.38, pose === 'sit' ? z - 0.15 : z);
-    if (pose === 'sit') { deskSet(fl, x, 0.36, z - 1.05, 0); chair(fl, x, 0.36, z, rot + Math.PI); }
-    holder.position.copy(home); holder.rotation.y = rot;
-    const ring = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: p.color || 0x7fd8ff, transparent: true, opacity: 0, depthWrite: false }));
-    ring.position.y = 0.03; holder.add(ring);
-    const mixer = new THREE.AnimationMixer(r); mixers.push(mixer);
-    const R2 = { id, holder, mixer, clips, pose, p, home, homeRot: rot, floorW: O.W || 20, floorD: O.D || 20, glowMats, ring,
-      working: false, mode: 'home', timer: rnd(3, 12), target: null, gesture: GESTURE[id] };
-    if (pose === 'sit') { const a = play(R2, 'Sitting', { once: true, fade: 0 }); a.time = 2; } else play(R2, 'Idle', { fade: 0 });
-    robots[id] = R2;
-    const pk = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.8, 2.2, 8), new THREE.MeshBasicMaterial({ visible: false }));
-    pk.position.y = 1.1; holder.add(pk); pk.userData.pick = { kind: 'person', id }; pickables.push(pk);
-    R2.label = label(p.proposed ? p.name.replace('Proposed: ', '') + ' (proposed)' : p.name, 'person' + (p.proposed ? ' proposed' : ''), holder, 2.05, () => select('person', id));
-    R2.label.co = p.company; R2.label.floor = floor; p.floor = floor;
-  }
+  const bb = new THREE.Box3().setFromObject(gltf.scene);
+  robotBase = { scene: gltf.scene, clips: Object.fromEntries(gltf.animations.map(a => [a.name, a])), scale: 1.75 / (bb.max.y - bb.min.y) };
+  for (const id of Object.keys(people)) spawnRobot(id);
+}
+function seatFor(id, p, O) {
+  if (SEATS[id] && (p.company === 'dev-sensei' || p.company === 'find-travail' && O.kind === 'site')) return SEATS[id];
+  const same = Object.values(robots).filter(r => r.p.company === p.company && !r.p.proposed === !p.proposed).length;
+  if (p.proposed || O.kind === 'site') return [0, -O.W / 2 + 4 + (same % 5) * 4.4, 2 + Math.floor(same / 5) * 3, 0, 'stand'];
+  const upper = Math.max(1, O.floors.length - 1);
+  return [1 + (same % upper), -O.W / 2 + 4 + Math.floor(same / upper) % 4 * 5, 2.6, Math.PI, 'sit'];
+}
+function spawnRobot(id) {
+  const p = people[id]; if (!robotBase || !p || robots[id]) return;
+  const O = companyObjs[p.company]; if (!O || !O.floors.length) return;
+  const { scene: base, clips, scale } = robotBase;
+  const [floor, x, z, rot, pose] = seatFor(id, p, O);
+  const fl = O.floors[floor] || O.floors[0];
+  const r = SkeletonUtils.clone(base); r.scale.setScalar(scale);
+  const holder = new THREE.Group(); fl.add(holder); holder.add(r);
+  const glowMats = [];
+  r.traverse(o => {
+    if (!o.isMesh) return; o.castShadow = true; o.frustumCulled = false;
+    if (p.proposed) { o.material = holoMat; return; }
+    o.material = o.material.clone();
+    if (o.material.name === 'Main') { o.material.color.set(p.color || '#cccccc'); o.material.metalness = 0.15; o.material.roughness = 0.5; o.material.emissive.set(p.color || '#ffffff'); o.material.emissiveIntensity = 0; glowMats.push(o.material); }
+  });
+  const home = new THREE.Vector3(x, 0.38, pose === 'sit' ? z - 0.15 : z);
+  if (pose === 'sit') { deskSet(fl, x, 0.36, z - 1.05, 0); chair(fl, x, 0.36, z, rot + Math.PI); }
+  holder.position.copy(home); holder.rotation.y = rot;
+  const ring = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: p.color || 0x7fd8ff, transparent: true, opacity: 0, depthWrite: false }));
+  ring.position.y = 0.03; holder.add(ring);
+  const mixer = new THREE.AnimationMixer(r); mixers.push(mixer);
+  const R2 = { id, holder, mixer, clips, pose, p, home, homeRot: rot, floorW: O.W || 20, floorD: O.D || 20, glowMats, ring,
+    working: false, mode: 'home', timer: rnd(3, 12), target: null, gesture: GESTURE[id] || 'Yes' };
+  if (pose === 'sit') { const a = play(R2, 'Sitting', { once: true, fade: 0 }); a.time = 2; } else play(R2, 'Idle', { fade: 0 });
+  robots[id] = R2;
+  const pk = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.8, 2.2, 8), new THREE.MeshBasicMaterial({ visible: false }));
+  pk.position.y = 1.1; holder.add(pk); pk.userData.pick = { kind: 'person', id }; pickables.push(pk); R2.pick = pk;
+  R2.label = label(p.proposed ? String(p.name).replace('Proposed: ', '') + ' (proposed)' : p.name, 'person' + (p.proposed ? ' proposed' : ''), holder, 2.05, () => select('person', id));
+  R2.label.co = p.company; R2.label.floor = floor; p.floor = floor;
+  if (status.source !== 'none') { R2.working = isWorking(id); R2.label.el.classList.toggle('busy', R2.working); }
+}
+function removeRobot(id) {
+  const r = robots[id]; if (!r) return;
+  r.holder.parent?.remove(r.holder); r.label.el.remove(); labels.splice(labels.indexOf(r.label), 1);
+  pickables.splice(pickables.indexOf(r.pick), 1); mixers.splice(mixers.indexOf(r.mixer), 1); delete robots[id];
 }
 function pickWander(r) {
   const hw = r.floorW / 2 - 2.2, hd = r.floorD / 2 - 2.2;
@@ -683,13 +739,19 @@ function refreshLiveUi() {
 }
 
 // ---------- company labels ----------
-for (const [id, O] of Object.entries(companyObjs)) {
-  const c = companies[id]; const idea = R.ideas.find(x => x.id === id);
-  const name = c ? c.name : idea.name; const kind = c ? (c.type === 'hq' ? 'Headquarters' : c.type === 'tool' ? 'Tool · ' + c.status : 'Branch · ' + c.status) : 'Idea';
+const coLabels = {};
+function companyKind(c) { return c.type === 'hq' ? 'Headquarters' : c.type === 'idea' ? 'Idea' : (c.type === 'tool' ? 'Tool · ' : 'Branch · ') + (c.status || ''); }
+function makeCompanyLabel(id) {
+  const O = companyObjs[id], c = companies[id]; if (!O || !c || coLabels[id]) return;
   const anchor = new THREE.Object3D(); anchor.position.copy(O.center); scene.add(anchor);
-  const L = label('', 'co', anchor, O.height + (id === 'dev-sensei' ? 34 : 6), () => select(c ? 'company' : 'idea', id));
-  L.el.innerHTML = `<b>${esc(name)}</b><small>${esc(kind)}</small><em></em>`; L.co = id;
+  const L = label('', 'co', anchor, O.height + (id === 'dev-sensei' ? 34 : 6), () => select(c.type === 'idea' ? 'idea' : 'company', id));
+  L.co = id; coLabels[id] = L; updateCompanyLabel(id);
 }
+function updateCompanyLabel(id) {
+  const L = coLabels[id], c = companies[id]; if (!L || !c) return;
+  L.el.innerHTML = `<b>${esc(c.name || id)}</b><small>${esc(companyKind(c))}</small><em></em>`;
+}
+for (const id of Object.keys(companyObjs)) makeCompanyLabel(id);
 
 // ---------- selection, camera flights ----------
 let selected = null; let flight = null;
@@ -749,15 +811,15 @@ const levelName = { ceo: 'CEO', manager: 'Manager', employee: 'Employee', intern
 function personChip(id) { const p = people[id]; if (!p) return ''; return `<button class="chip" data-person="${esc(id)}"><i style="background:${esc(p.color || '#7fd8ff')}"></i>${esc(p.name.replace('Proposed: ', ''))}</button>`; }
 function stat(m) { return `<div class="stat"><b>${esc(m.value)}</b><span>${esc(m.label)}</span>${m.note ? `<small>${esc(m.note)}</small>` : ''}</div>`; }
 function panelCompany(id, floor) {
-  const c = companies[id]; const staff = id === 'dev-sensei' ? ['malik', ...c.staff.map(s => s.id)] : c.staff.map(s => s.id);
+  const c = companies[id]; const staff = Object.values(people).filter(p => p.company === id || (id === 'dev-sensei' && p.id === 'malik')).map(p => p.id);
   const hired = staff.filter(s => !people[s].proposed), prop = staff.filter(s => people[s].proposed);
   const growth = hired.length ? hired.map(s => `<li><span>${personChip(s)}</span><small>${esc(people[s].memory || 'No learning log yet')}</small></li>`).join('') : '<li class="muted">No employees hired yet.</li>';
   $('#pbody').innerHTML = `
-    <p class="kicker">${esc(c.type === 'hq' ? 'Headquarters' : c.type === 'tool' ? 'Tool' : 'Branch company')} · <span class="st st-${esc(c.status.replace(/\s/g, '-'))}">${esc(c.status)}</span></p>
+    <p class="kicker">${esc(c.type === 'hq' ? 'Headquarters' : c.type === 'tool' ? 'Tool' : 'Branch company')} · <span class="st st-${esc(String(c.status || '').replace(/\s/g, '-'))}">${esc(c.status || '')}</span></p>
     <h2>${esc(c.name)}</h2><p class="lead">${esc(c.tagline || c.mission)}</p><p id="plive" class="plive"></p>
-    <h3>How it's doing</h3><div class="stats">${(c.metrics || []).map(stat).join('')}</div>
-    <h3>What it does</h3><ul class="dots">${(c.does || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
-    <h3>What it built</h3><ul class="built">${(c.built || []).map(b => `<li><b>${esc(b.what)}</b><small>${esc(b.when)} · ${esc(b.status)}</small></li>`).join('')}</ul>
+    ${(c.metrics || []).length ? `<h3>How it's doing</h3><div class="stats">${c.metrics.map(stat).join('')}</div>` : ''}
+    ${(c.does || []).length ? `<h3>What it does</h3><ul class="dots">${c.does.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+    ${(c.built || []).length ? `<h3>What it built</h3><ul class="built">${c.built.map(b => `<li><b>${esc(b.what)}</b><small>${esc(b.when)} · ${esc(b.status)}</small></li>`).join('')}</ul>` : '<h3>What it built</h3><p class="muted">Nothing yet.</p>'}
     ${c.floors ? `<h3>Floors</h3><div class="floors">${c.floors.map((f, i) => `<button data-floor="${i}" aria-pressed="${floor === i}">${i === 0 ? 'G' : i}<span>${esc(f)}</span></button>`).join('')}</div>` : ''}
     <h3>Team and learning</h3><ul class="growth">${growth}</ul>
     ${prop.length ? `<h3>Proposed hires</h3><p class="muted">Holograms in the building. They start once you approve them with Malik.</p><div class="chips">${prop.map(personChip).join('')}</div>` : ''}
@@ -766,9 +828,10 @@ function panelCompany(id, floor) {
   openPanel();
 }
 function panelIdea(id) {
-  const i = R.ideas.find(x => x.id === id);
-  $('#pbody').innerHTML = `<p class="kicker">Idea · empty lot</p><h2>${esc(i.name)}</h2><p class="lead">${esc(i.note)}</p>
-  <h3>Next step</h3><p>Send Nova a reel or a thought about it. If Rex and Atlas agree, Forge builds it and the lot becomes a branch company.</p>`;
+  const i = companies[id];
+  $('#pbody').innerHTML = `<p class="kicker">Idea · empty lot</p><h2>${esc(i.name)}</h2><p class="lead">${esc(i.tagline || i.mission || '')}</p>
+  ${(i.does || []).length ? `<h3>What it would do</h3><ul class="dots">${i.does.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+  <h3>Next step</h3><p>${esc(i.next || 'Send Nova a reel or a thought about it. If Rex and Atlas agree, Forge builds it and the lot becomes a branch company.')}</p>`;
   openPanel();
 }
 function panelPerson(id) {
@@ -781,7 +844,7 @@ function panelPerson(id) {
     <p class="lead">${esc(p.persona)}</p>
     ${p.worksOn ? `<h3>Works on</h3><p>${esc(p.worksOn)}</p>` : ''}
     ${p.call ? `<h3>How to call</h3><p><code>${esc(p.call)}</code></p>` : ''}
-    <h3>Growth and learning</h3><ul class="growth"><li><small>${esc(p.memory || 'Starts learning once hired.')}</small></li></ul>
+    <h3>Growth and learning</h3><ul class="growth"><li><small>${esc(p.memory || (p.proposed ? 'Starts learning once hired.' : 'No learning log yet.'))}</small></li></ul>
     ${p.done ? `<h3>Work done</h3>${p.done.length ? `<ul class="dots">${p.done.map(d => `<li>${esc(d)}</li>`).join('')}</ul>` : '<p class="muted">Nothing logged yet.</p>'}` : ''}
     ${p.talks_to ? `<h3>Talks with</h3><div class="chips">${p.talks_to.filter(t => t !== '*').map(personChip).join('')}${p.talks_to.includes('*') ? '<span class="chip">everyone</span>' : ''}</div>` : ''}
     <p><button class="link" data-company="${esc(p.company)}">Open ${esc(c?.name || '')}</button></p>`;
@@ -813,7 +876,7 @@ $('#close').addEventListener('click', home);
 
 // directory
 function directory() {
-  const cos = [...R.companies.map(c => ({ kind: 'company', id: c.id, name: c.name, sub: c.type === 'hq' ? 'Headquarters' : c.status })), ...R.ideas.map(i => ({ kind: 'idea', id: i.id, name: i.name, sub: 'Idea' }))];
+  const cos = Object.values(companies).filter(c => companyObjs[c.id]).map(c => ({ kind: c.type === 'idea' ? 'idea' : 'company', id: c.id, name: c.name || c.id, sub: c.type === 'hq' ? 'Headquarters' : c.type === 'idea' ? 'Idea' : c.status || '' }));
   const ppl = Object.values(people).map(p => ({ kind: 'person', id: p.id, name: p.name.replace('Proposed: ', ''), sub: (p.proposed ? 'Proposed · ' : '') + p.role, color: p.color }));
   const q = $('#q').value.trim().toLowerCase();
   const f = a => a.filter(x => !q || (x.name + ' ' + x.sub).toLowerCase().includes(q));
@@ -887,6 +950,43 @@ function frame() {
   requestAnimationFrame(frame);
 }
 
+// ---------- data from the database ----------
+const ID_RE = /^[a-z0-9][a-z0-9_-]{0,40}$/;
+const clean = v => JSON.parse(JSON.stringify(v));
+function kindFor(c) { if (c.type === 'idea') return 'idea'; return /setting|plan|propos|build/.test(String(c.status || '').toLowerCase()) ? 'site' : 'tower'; }
+function rebuild(id) {
+  const O = companyObjs[id]; const c = companies[id]; if (!O || !O.kind) return;
+  const want = kindFor(c); if (O.kind === want) return;
+  for (const r of Object.values(robots)) if (r.p.company === id) removeRobot(r.id);
+  O.group.parent?.remove(O.group);
+  for (let i = pickables.length - 1; i >= 0; i--) if (pickables[i].userData.pick?.id === id) { scene.remove(pickables[i]); pickables.splice(i, 1); }
+  const L = coLabels[id]; if (L) { L.el.remove(); labels.splice(labels.indexOf(L), 1); delete coLabels[id]; }
+  delete companyObjs[id];
+  const { x, z } = O.center; const staff = Object.values(people).filter(p => p.company === id && !p.proposed).length;
+  if (want === 'idea') buildIdea(id, x, z, c.name || id); else if (want === 'site') buildSite(id, x, z, c.name || id); else buildTowerFor(id, x, z, c.name || id, staff);
+  makeCompanyLabel(id);
+  for (const p of Object.values(people)) if (p.company === id) spawnRobot(p.id);
+}
+function applyDocs(snap, kind) {
+  for (const d of snap.docs || []) {
+    const id = d.id; if (!ID_RE.test(id)) continue;
+    const v = clean(d.data() || {});
+    if (kind === 'company') {
+      companies[id] = { ...(companies[id] || { id, staff: [] }), ...v, id };
+      if (!companyObjs[id]) buildFor(id); else { rebuild(id); updateCompanyLabel(id); }
+    } else {
+      const before = people[id];
+      people[id] = { ...(before || { id }), ...v, id };
+      const r = robots[id];
+      if (r && (before?.company !== people[id].company || !!before?.proposed !== !!people[id].proposed || before?.color !== people[id].color)) removeRobot(id);
+      spawnRobot(id);
+      if (robots[id]) robots[id].p = people[id];
+    }
+  }
+  directory(); refreshLiveUi();
+  if (selected) { const k = selected.kind, i = selected.id; if (k === 'person') panelPerson(i); else if (k === 'idea') panelIdea(i); else panelCompany(i); }
+}
+
 // ---------- live data: built-in facts, database overrides, and live status ----------
 let statusText = '';
 async function liveData() {
@@ -904,6 +1004,11 @@ async function liveData() {
         if (selected) select(selected.kind, selected.id);
       }
     } catch (e) {}
+  }
+  // Company and employee data that Malik updates from any project: companies/<id> and people/<id>
+  if (db) {
+    try { db.collection('companies').onSnapshot(snap => applyDocs(snap, 'company'), () => {}); } catch (e) {}
+    try { db.collection('people').onSnapshot(snap => applyDocs(snap, 'person'), () => {}); } catch (e) {}
   }
   // On the laptop: the installed desktop app reads the status file written by Claude Code hooks
   let desktop = null;
