@@ -7,3 +7,4 @@ France Travail API: new keys may be rejected (invalid_client) at first | knowled
 Instagram downloads: fetch video and audio streams and merge (bv*+ba) or you lose the sound | knowledge/reel-brain.md | Forge@reel-brain | 2026-12-07
 faster-whisper 1.2.1 + PyAV 19 crash: decode audio with ffmpeg, pass a numpy array | knowledge/reel-brain.md | Forge@reel-brain | 2026-12-07
 Feeding an artifact from a hosted bot: GitHub data branch + scheduled Claude routine into the artifact db | knowledge/reel-brain.md | Forge@reel-brain | 2026-12-08
+Claude Academy moved to academy.claude.com (skilljar closing); course time estimates | knowledge/claude-academy.md | Malik@ai-learning, Atlas@ai-learning | 2026-12-08
