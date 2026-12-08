@@ -1,0 +1,72 @@
+{
+  "asOf": "2026-12-08",
+  "companies": {
+    "dev-sensei": {
+      "tagline": "Headquarters. Develops every project and turns the ones that grow into branch companies.",
+      "does": ["Turns ideas into plans and working products", "Hires and trains AI employees for each branch", "Keeps one shared library of what every company learns"],
+      "built": [
+        {"what": "Reel Brain, a Telegram bot that analyses Instagram reels", "when": "2026-12-07", "status": "Live"},
+        {"what": "Seven AI employees as Claude skills and Claude Code agents", "when": "2026-12-08", "status": "In use"},
+        {"what": "This 3D company map", "when": "2026-12-08", "status": "Version 2"}
+      ],
+      "metrics": [
+        {"label": "Products live", "value": "1", "note": "Reel Brain"},
+        {"label": "Branches", "value": "1", "note": "Find Travail, setting up"},
+        {"label": "Ideas in the pipeline", "value": "2", "note": "Video clipping, trading"},
+        {"label": "Employees hired", "value": "7", "note": "Including Malik"},
+        {"label": "Commits to the company repo", "value": "12", "note": "Since 2026-12-07"}
+      ],
+      "floors": ["Lobby", "Library (Plato)", "Build and test lab (Forge, Serenity)", "Planning room (Atlas)", "Ideas and reality room (Nova, Rex)", "CEO office (Malik)"]
+    },
+    "reel-brain": {
+      "tagline": "A tool built by HQ. Send it a reel, get an analysis, then a build brief for the team.",
+      "does": ["Downloads an Instagram reel from a link sent in Telegram", "Transcribes the audio and pulls up to 20 frames", "Discusses the reel with Claude and writes a build brief with /brief"],
+      "built": [
+        {"what": "First working version on Railway", "when": "2026-12-07", "status": "Live"},
+        {"what": "Fix: reels without sound (audio stream merge)", "when": "2026-12-07", "status": "Shipped"},
+        {"what": "Fix: transcription crash (ffmpeg audio decode)", "when": "2026-12-07", "status": "Shipped"}
+      ],
+      "metrics": [
+        {"label": "Status", "value": "Live", "note": "Confirmed on a real reel, 2026-12-07"},
+        {"label": "Cost per reel", "value": "about 5 cents", "note": "Claude Opus 5.5"},
+        {"label": "Hosting", "value": "about $5 a month", "note": "Railway Hobby"}
+      ],
+      "floors": ["Server room", "Transcription", "Analysis"]
+    },
+    "find-travail": {
+      "tagline": "Branch company under construction. Will find jobs in France and write the applications.",
+      "does": ["Search job boards and career sites against your conditions", "Score each offer against your profile", "Write a tailored CV and motivation letter, mostly in French", "Track every application and learn from the answers"],
+      "built": [
+        {"what": "Plan started in its own thread", "when": "2026-12-07", "status": "Planning"},
+        {"what": "Four hires proposed by Malik", "when": "2026-12-08", "status": "Waiting for your approval"}
+      ],
+      "metrics": [
+        {"label": "Status", "value": "Setting up", "note": "No code yet"},
+        {"label": "Proposed hires", "value": "4", "note": "Manager, Scout, Quill, Radar"},
+        {"label": "Open decisions", "value": "4", "note": "Build on career-ops or from scratch, and three more"}
+      ],
+      "floors": ["Ground floor (proposed team)", "Floor 2 (being built)"]
+    }
+  },
+  "people": {
+    "malik": {"company": "dev-sensei", "floor": 5, "call": "Just talk, or write Malik", "pose": "stand", "color": "#e8b84a",
+      "worksOn": "Talks to you, decides who works on what, approves hires", "memory": "Fresh memory, started 2026-12-08", "done": ["Set up Dev Sensei and its branch companies", "Proposed four hires for Find Travail"]},
+    "nova": {"company": "dev-sensei", "floor": 4, "call": "/nova or Nova", "pose": "yes", "color": "#9b6bff",
+      "worksOn": "New ideas and reel analyses", "memory": "Has notes from before 2026-12-08 on your laptop", "done": ["Explored one side-business idea"]},
+    "rex": {"company": "dev-sensei", "floor": 4, "call": "/rex or Rex", "pose": "no", "color": "#e0473c",
+      "worksOn": "Reality checks on cost, legal and risk", "memory": "Has notes from before 2026-12-08 on your laptop", "done": ["Reviewed one side-business idea: go, with changes"]},
+    "atlas": {"company": "dev-sensei", "floor": 3, "call": "/atlas or Atlas", "pose": "sit", "color": "#3c8ce0",
+      "worksOn": "Detailed plans, checked against Rex and Nova", "memory": "Has notes from before 2026-12-08 on your laptop", "done": []},
+    "forge": {"company": "dev-sensei", "floor": 2, "call": "/forge or Forge", "pose": "sit", "color": "#f07b2c",
+      "worksOn": "Builds and tests each task", "memory": "Has notes from before 2026-12-08 on your laptop", "done": ["Built this map, version 2"]},
+    "serenity": {"company": "dev-sensei", "floor": 2, "call": "/serenity or Serenity", "pose": "stand", "color": "#2bb5a5",
+      "worksOn": "End-to-end tests and workflow advice", "memory": "Fresh memory, started 2026-12-08", "done": []},
+    "plato": {"company": "dev-sensei", "floor": 1, "call": "/plato or Plato", "pose": "sit", "color": "#4caf6a",
+      "worksOn": "Registry and the shared knowledge library", "memory": "Fresh memory, started 2026-12-08", "done": ["Keeps the company registry"]},
+    "ft-manager": {"company": "find-travail", "floor": 0, "color": "#7fd8ff", "pose": "stand"},
+    "ft-scout": {"company": "find-travail", "floor": 0, "color": "#7fd8ff", "pose": "stand"},
+    "ft-quill": {"company": "find-travail", "floor": 0, "color": "#7fd8ff", "pose": "stand"},
+    "ft-radar": {"company": "find-travail", "floor": 0, "color": "#7fd8ff", "pose": "stand"}
+  },
+  "knowledgeEntries": 0
+}

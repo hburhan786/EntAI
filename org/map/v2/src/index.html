@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dev Sensei city</title>
+<meta name="claude:search" content="A realistic 3D city map of an AI company group: a glass headquarters tower with floors of robot employees at their desks, a branch company under construction and empty lots for future ideas. Orbit the city by day or night, click a building for its performance and what it built, or click an employee for their role, growth and work. Like a city builder or a digital twin of a company.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm city-builder HUD over a living city; glassy, precise, quiet
+   IDEA: a digital twin of the company, like a game's city view with an info card
+   PICTURE: the full-bleed 3D city itself, nothing in front of it but small glass panels
+   COLOUR and TYPE: night navy glass panels, white ink, one cyan accent; Inter 800 and 400
+   LAYOUT: scene fills the screen; directory top-left, info card right (bottom sheet on phones), time controls bottom */
+:root{color-scheme:light dark;--glass:rgba(12,20,32,.72);--ink:#f3f6fa;--mute:#a6b3c2;--line:rgba(255,255,255,.12);--acc:#5fd0ff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b1220;color:var(--ink);font:15px/1.5 Inter,"Segoe UI",system-ui,sans-serif}
+#scene{position:fixed;inset:0}#scene canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none}
+#labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.tag{position:absolute;left:0;top:0;pointer-events:auto;border:1px solid var(--line);background:var(--glass);color:var(--ink);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:10px;padding:6px 10px;font:600 13px Inter,sans-serif;cursor:pointer;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.tag.co{display:flex;flex-direction:column;align-items:flex-start;padding:7px 12px}.tag.co b{font-size:15px;font-weight:800}.tag.co small{font-weight:500;color:var(--mute);font-size:12px}
+.tag.person{padding:3px 8px;font-size:12px;border-radius:999px}.tag.proposed{border-style:dashed;color:#bfeaff}.tag.on{background:var(--acc);color:#04121c;border-color:var(--acc)}
+.tag:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.hud{position:fixed;z-index:5;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.35)}
+#brand{top:14px;left:14px;padding:12px 14px;display:flex;gap:12px;align-items:center;max-width:calc(100vw - 28px)}
+#brand h1{font-size:18px;line-height:1.1;margin:0;font-weight:800}#brand p{margin:2px 0 0;color:var(--mute);font-size:12.5px}
+#brand button,#ctrl button{min-height:40px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);font:600 13px Inter,sans-serif;padding:0 12px;cursor:pointer}
+#brand button:hover,#ctrl button:hover{background:rgba(255,255,255,.14)}
+#dir{top:92px;left:14px;width:280px;max-height:calc(100vh - 190px);display:none;flex-direction:column;padding:10px}
+#dir.open{display:flex}
+#q{width:100%;font:16px Inter,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--ink)}
+#dirlist{overflow:auto;margin-top:6px}#dirlist p{margin:10px 6px 4px;color:var(--mute);font-size:12px;font-weight:600}
+#dirlist button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;min-height:44px;padding:6px 8px;border:0;border-radius:10px;background:none;color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer}
+#dirlist button:hover{background:rgba(255,255,255,.08)}#dirlist small{display:block;color:var(--mute);font-weight:500;font-size:12px}
+#dirlist i,.chip i,.dot{width:12px;height:12px;border-radius:50%;flex:none;display:inline-block}#dirlist i.sq{border-radius:3px;background:#8aa0b6}
+#panel{top:14px;right:14px;bottom:84px;width:380px;transform:translateX(calc(100% + 30px));transition:transform .45s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column}
+#panel.open{transform:none}
+#close{position:absolute;top:10px;right:10px;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);font-size:20px;cursor:pointer}
+#pbody{overflow:auto;padding:18px 20px 22px}
+#pbody h2{font-size:30px;line-height:1.05;margin:4px 0 6px;font-weight:800;padding-right:40px}
+#pbody h3{font-size:13px;color:var(--mute);font-weight:600;margin:20px 0 8px;border-top:1px solid var(--line);padding-top:14px}
+.kicker{margin:0;padding-right:44px;color:var(--mute);font-size:13px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}.lead{margin:6px 0 0;color:#dbe4ee}.role{margin:0;color:var(--acc);font-weight:600}
+.st{padding:1px 8px;border-radius:999px;background:rgba(255,255,255,.1);color:var(--ink);font-weight:600}.st-live,.st-active{background:#1f7a4d}.st-setting-up{background:#8a6a12}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.stat{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:rgba(255,255,255,.04)}.stat b{display:block;font-size:22px;font-weight:800;line-height:1.1;white-space:nowrap}.stat span{display:block;font-size:12.5px;color:#dbe4ee;font-weight:600}.stat small{display:block;color:var(--mute);font-size:12px;line-height:1.35}
+ul{margin:0;padding:0;list-style:none}.dots li{padding:5px 0 5px 16px;position:relative}.dots li::before{content:"";position:absolute;left:2px;top:13px;width:6px;height:6px;border-radius:50%;background:var(--acc)}
+.built li{padding:8px 0;border-bottom:1px solid var(--line)}.built li:last-child{border:0}.built b{display:block;font-weight:600}.built small,.growth small{color:var(--mute)}
+.growth li{display:flex;flex-direction:column;gap:2px;padding:6px 0}
+.floors{display:grid;gap:6px}.floors button{display:flex;gap:10px;align-items:center;min-height:44px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);font:800 14px Inter,sans-serif;cursor:pointer;text-align:left;padding:6px 10px}
+.floors button span{font-weight:500;font-size:13.5px;color:#dbe4ee}.floors button[aria-pressed=true]{border-color:var(--acc);background:rgba(95,208,255,.15)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{display:inline-flex;gap:6px;align-items:center;min-height:34px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);font:600 13px Inter,sans-serif;cursor:pointer}
+.muted{color:var(--mute)}.note{background:rgba(95,208,255,.12);border:1px dashed var(--acc);border-radius:10px;padding:8px 10px;margin:10px 0 0}
+code{background:rgba(255,255,255,.1);padding:2px 6px;border-radius:6px;font-size:14px}
+.repo a,.link{color:var(--acc)}.link{background:none;border:0;padding:0;font:600 14px Inter,sans-serif;cursor:pointer;text-decoration:underline;margin-top:14px}
+#ctrl{left:50%;bottom:14px;transform:translateX(-50%);padding:8px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 28px)}
+#time{display:flex;gap:4px}#ctrl button[aria-pressed=true]{background:var(--acc);color:#04121c;border-color:var(--acc)}
+#clock,#asof{color:var(--mute);font-size:12px;padding:0 6px;white-space:nowrap}
+#hint{position:fixed;right:18px;top:22px;color:rgba(255,255,255,.75);font-size:12px;text-shadow:0 1px 3px #000;z-index:4}
+#loader{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#16263b,#070b13);transition:opacity .6s}
+#loader.done{opacity:0;pointer-events:none}#loader div{width:min(320px,80vw);text-align:center}#loader h2{font-size:28px;margin:0 0 14px;font-weight:800}
+#bar{height:6px;border-radius:6px;background:rgba(255,255,255,.12);overflow:hidden}#bar i{display:block;height:100%;width:5%;background:var(--acc);transition:width .4s}#loadtxt{color:var(--mute);margin-top:10px;font-size:13px}
+body:has(#panel.open) #hint{display:none}@media(max-width:1100px){#hint{display:none}}
+@media(max-width:760px){#panel{top:auto;left:8px;right:8px;bottom:8px;width:auto;height:62vh;transform:translateY(calc(100% + 20px))}#panel.open{transform:none}
+#ctrl{bottom:auto;top:auto;bottom:8px;left:8px;right:8px;transform:none;max-width:none;justify-content:center;padding:6px}#ctrl button{padding:0 10px}#clock{display:none}body:has(#panel.open) #ctrl{display:none}#hint{display:none}#dir{top:76px;left:8px;right:8px;width:auto;max-height:calc(100vh - 150px)}#brand{left:8px;top:8px;right:8px;padding:10px 12px}#brand p{display:none}#brand h1{font-size:17px}#asof{display:none}#brand>div{flex:1}}
+@media(prefers-reduced-motion:reduce){#panel{transition:none}}
+</style>
+</head>
+<body>
+<div id="scene" aria-label="3D city map of Dev Sensei and its companies"></div>
+<div id="labels"></div>
+<header id="brand" class="hud"><div><h1>Dev Sensei city</h1><p>HQ, branch companies and ideas · <span id="asof"></span></p></div><button id="dirbtn" aria-label="Open directory">Directory</button><button id="homebtn" aria-label="Back to city view">City</button></header>
+<nav id="dir" class="hud" aria-label="Directory"><input id="q" type="search" placeholder="Search companies and people" autocomplete="off"><div id="dirlist"></div></nav>
+<aside id="panel" class="hud" aria-live="polite"><button id="close" aria-label="Close">×</button><div id="pbody"></div></aside>
+<div id="ctrl" class="hud"><div id="time" role="group" aria-label="Time of day"><button data-mode="live">Live</button><button data-mode="day">Day</button><button data-mode="dusk">Dusk</button><button data-mode="night">Night</button></div><span id="clock"></span><button id="qual"></button></div>
+<div id="hint">Drag to orbit · right-drag to pan · scroll to zoom · click a building or a robot</div>
+<div id="loader"><div><h2>Dev Sensei city</h2><div id="bar"><i></i></div><p id="loadtxt">Pouring the streets</p></div></div>
+<script id="data" type="application/json">__DATA__</script>
+<script src="app.js"></script>
+</body>
+</html>
