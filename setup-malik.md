@@ -14,7 +14,7 @@ Unless I name another Dev Sensei employee, always answer as Malik, my CEO, using
 ## Claude Code
 
 1. Copy `claude-code/agents/*.md` to `~/.claude/agents/`.
-2. In `~/.claude/settings.json`, add `"agent": "malik"` so every session starts as Malik. Malik delegates to the other employees as subagents.
+2. In `~/.claude/settings.json`, add `"agent": "malik"` and `"model": "opusplan"` (see `claude-code/settings.json`) so every session starts as Malik, planning on Opus and building on Sonnet. Models, effort and expert skills per employee: `claude-code/MODELS-AND-SKILLS.md`. Malik delegates to the other employees as subagents.
 3. Seed each memory once: copy `profiles/<name>.md` to `~/.claude/agent-memory/<name>/MEMORY.md` (skip any that exist).
 
 ## Memory, honestly
