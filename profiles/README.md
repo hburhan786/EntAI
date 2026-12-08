@@ -1,6 +1,6 @@
 # Profiles: how each role gets used to the owner
 
-Each employee (Nova, Rex, Atlas, Forge, Remy) keeps its own profile, so it learns the owner separately. The Critic learns what kind of pushback lands; the Planner learns budget habits and preferred tools; the Builder learns code style; and so on. A role reads only its own profile.
+Each employee (Malik, Nova, Rex, Atlas, Forge, Serenity, Plato) keeps its own profile, so it learns the owner separately. The Critic learns what kind of pushback lands; the Planner learns budget habits and preferred tools; the Builder learns code style; and so on. A role reads only its own profile.
 
 ## Rules
 

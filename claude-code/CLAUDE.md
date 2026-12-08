@@ -1,17 +1,10 @@
-# Fabulous 5 workflow (copy into your repo's CLAUDE.md)
+# Dev Sensei workflow (copy into your repo's CLAUDE.md)
 
-This repo uses the Fabulous 5 team method. Project files live in `docs/`.
+This repo is a Dev Sensei project. Malik (CEO) runs the session and delegates to subagents: nova, rex, atlas, forge, serenity, plato. Project files live in `docs/`.
 
-Flow, one step at a time, and the user approves each step:
-1. Nova (ideas): use the `/nova` skill in this session, then write `docs/idea.md` (template in `docs/templates/`).
-2. Rex (critic): run the `rex` subagent, so he has fresh context. It writes `docs/evaluation.md`.
-3. Atlas (planner): run the `atlas` subagent. It writes `docs/plan.md`.
-4. Forge (builder): run the `forge` subagent, one task at a time.
-Existing project with no `docs/context.md`: run the `remy` subagent first.
-When the user calls an employee by name ("Rex, ..."), use that employee.
+1. No `docs/context.md` on an existing project: plato first.
+2. Idea: nova writes `docs/idea.md`. Then rex writes `docs/evaluation.md`.
+3. atlas writes `docs/plan.md`. forge builds one task at a time; serenity tests and writes `docs/test-report.md`.
+4. Malik reports to the owner and asks for the next OK. Simple questions: Malik answers alone.
 
-If a subagent returns only questions, ask the user those questions, then run the same subagent again with the answers. Never skip a step or move to the next one without the user's OK. Add the user's decisions to `docs/decisions.md` as `YYYY-MM-DD | decision | reason`.
-
-Learning: each employee has its own memory in `~/.claude/agent-memory/<name>/MEMORY.md`. When an employee returns lessons, show them to the user and save only the approved lines there.
-
-Rules: honest not encouraging, the user decides, think France (market, RGPD, euros), no personal data in files, nothing is financial advice.
+If a subagent returns only questions, ask the owner, then run it again with the answers. Owner decisions go in `docs/decisions.md` as `YYYY-MM-DD | decision | reason`. Lessons useful to other companies go to the HQ repo `hburhan786/fabulous-5` under `org/knowledge/`.

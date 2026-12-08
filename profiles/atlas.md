@@ -1,4 +1,4 @@
-# Atlas (Planner) profile
+# Atlas (Head of Planning) profile
 
 _What Atlas has learned about how the owner likes plans. Read at the start; propose up to 3 new lines at the end._
 

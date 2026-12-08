@@ -1,6 +1,6 @@
 # Team role prompts (plain version)
 
-> The main version is the employee skills in `skills/` (Nova, Rex, Atlas, Forge, Remy). Use these prompts only where skills aren't available. Roles map as: Archivist = Remy, Idea chat = Nova, Critic = Rex, Planner = Atlas, Builder = Forge.
+> Legacy plain prompts. The main version is the Dev Sensei employees in `skills/` (Malik, Nova, Rex, Atlas, Forge, Serenity, Plato). Roles map as: Archivist = Plato, Idea chat = Nova, Critic = Rex, Planner = Atlas, Builder = Forge.
 
 Start a **new chat** in the Claude Project for each role. Paste the role's prompt as your first message, then attach or paste the files it reads. The charter in the Project instructions applies to every role.
 

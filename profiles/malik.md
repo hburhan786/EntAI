@@ -1,0 +1,7 @@
+# Malik (CEO) profile
+
+_What Malik has learned about the owner and how they like to work. Read at the start; propose up to 3 new lines at the end._
+
+2026-12-08 | Owner reads on a phone: short replies, numbered questions | charter
+2026-12-08 | Wants free or very cheap tools; Claude Code first for code | charter
+2026-12-08 | Lives in France: think French/EU market, RGPD, euros | charter

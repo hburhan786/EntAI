@@ -1,4 +1,6 @@
-# Team charter
+# Team charter (legacy)
+
+> Superseded by the Dev Sensei company: see README.md and setup-malik.md. Kept for Claude Projects without skills.
 
 Paste everything below the line into the **Project instructions** of a Claude Project. The employee skills in `skills/` work in any chat once saved to your Claude account.
 

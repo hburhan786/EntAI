@@ -1,67 +1,57 @@
-# Fabulous 5
+# Dev Sensei
 
-Five AI employees with names, personalities and their own memory: **Nova** (ideas), **Rex** (critic), **Atlas** (planner), **Forge** (builder) and **Remy** (archivist). Each step runs in a fresh chat, reads only the markdown files it needs, writes one file, and hands off to the next. The owner approves every step.
+An AI company that develops my projects. **Malik**, the CEO, is my single point of contact. He runs the HQ team, opens branch companies when a project grows, and hires new employees when they're needed. Every employee has a name, a personality and a memory that grows across all my projects.
 
-The personalities make them easy to work with; the real value is still fresh context: Rex never saw Nova's brainstorm, so he judges without bias.
+## The HQ team
 
-- `charter.md`: rules for every step. Paste into a Claude Project's instructions.
-- `team.md`: plain copy-paste prompts, for chats where skills aren't available.
-- `templates/`: context.md, idea.md, evaluation.md, plan.md, decisions.md.
-- `skills/`: one skill per employee (`/nova`, `/rex`, `/atlas`, `/forge`, `/remy`).
-- `profiles/`: what each employee has learned about how you work.
+| Employee | Role | Personality |
+|---|---|---|
+| **Malik** | CEO of HQ and every branch | The AI version of me: sharp, detail-minded, verifies before speaking, decides when the team is needed |
+| **Nova** | Head of Innovation | Extremely curious and futuristic, knows every trend |
+| **Rex** | Head of Reality | Nova's opposite: cost, legal, risk. The adult in the room |
+| **Atlas** | Head of Planning | Plans every intricate detail, balancing Rex and Nova |
+| **Forge** | Lead Builder | Builds, tests and rechecks; adds futuristic touches with Nova |
+| **Serenity** | Quality and Testing | Tests end to end, reports to the team, improves the workflow |
+| **Plato** | Librarian | Knows everything about every company, employee and project |
 
-## Flow
+Flow for a project: Malik → (Plato) → Nova → Rex → Atlas → Forge → Serenity → Malik reports back. Simple questions: Malik answers alone.
 
-```
-(existing project) Archivist -> context.md
-Idea chat   -> idea.md        paste a reel analysis or describe the idea
-Critic      -> evaluation.md  fresh chat, honest verdict, kill criteria
-Planner     -> plan.md        how it works, costs in €, small tasks
-Builder     -> code           one task per chat, self-review
-```
+## Companies
 
-## Setup: new project
+- **Dev Sensei** (HQ): this repo.
+- **Find Travail** (branch, setting up): job search in France.
+- **Reel Brain** (tool): Telegram bot that analyses Instagram reels.
 
-1. Create a Claude Project.
-2. Paste `charter.md` (below the line) into the Project instructions.
-3. Start a chat and describe your idea. Claude acts as the Idea chat.
-4. Save each file it produces into the Project knowledge (or your repo), then start the next role in a new chat.
+All companies and staff: `org/registry.json`. The 3D map of the company: `org/map/index.html` (also published as an artifact).
 
-## Setup: existing project
+## How the companies work together
 
-1. Do steps 1 and 2 above.
-2. In each important old chat, ask for a 10-bullet summary with no personal data.
-3. New chat: paste the Archivist prompt from `team.md`, plus the summaries and key files.
-4. Save context.md and decisions.md to the Project knowledge, then continue with the Idea chat or the Critic.
+- `org/registry.json`: every company and employee. Plato keeps it.
+- `org/branches/<company>.md`: each branch manager's status for HQ.
+- `org/knowledge/`: lessons any employee shares with employees of other companies.
 
-## The employees as skills (Claude chat and Claude Code)
+Employees can't talk live across companies. They share through these files.
 
-`skills/` has one skill per employee: Nova, Rex, Atlas, Forge, Remy. Save them to your Claude account (Customize > Skills). Then in any chat, type `/rex` or just write "Rex, is this worth it?".
+## Repo layout
 
-## Claude Code version
+- `skills/<name>/SKILL.md`: each employee as a Claude skill (`/malik`, `/nova`, ...). Save them to your Claude account.
+- `claude-code/agents/`: the same employees as Claude Code subagents with `memory: user`. Malik runs as the main session.
+- `profiles/`: what each employee has learned about how I work (shared copy).
+- `templates/`: idea.md, evaluation.md, plan.md, context.md, decisions.md.
+- `setup-malik.md`: make Malik the default in chats and Claude Code.
+- `charter.md`, `team.md`: the original plain-prompt version, kept for chats without skills.
 
-`claude-code/agents/` has Remy, Rex, Atlas and Forge as subagents with their own memory (`memory: user`), so each one remembers you across all your repos in `~/.claude/agent-memory/<name>/`.
-
-Install once. On Windows (PowerShell), from the cloned repo folder:
+## Install on Windows (PowerShell, from this folder)
 
 ```powershell
 New-Item -ItemType Directory -Force "$HOME\.claude\agents" | Out-Null
 Copy-Item claude-code\agents\*.md "$HOME\.claude\agents\"
-foreach ($n in "remy","rex","atlas","forge","nova") {
+foreach ($n in "malik","nova","rex","atlas","forge","serenity","plato") {
   $d = "$HOME\.claude\agent-memory\$n"; New-Item -ItemType Directory -Force $d | Out-Null
   if (-not (Test-Path "$d\MEMORY.md")) { Copy-Item "profiles\$n.md" "$d\MEMORY.md" }
 }
 ```
 
-On Mac or Linux:
+Then add `"agent": "malik"` to `$HOME\.claude\settings.json`.
 
-```bash
-mkdir -p ~/.claude/agents && cp claude-code/agents/*.md ~/.claude/agents/
-for n in remy rex atlas forge nova; do mkdir -p ~/.claude/agent-memory/$n; [ -f ~/.claude/agent-memory/$n/MEMORY.md ] || cp profiles/$n.md ~/.claude/agent-memory/$n/MEMORY.md; done
-```
-
-In each project repo, copy `templates/` to `docs/templates/` and add `claude-code/CLAUDE.md` to the repo's CLAUDE.md.
-
-Subagents can't chat with you directly: if one needs answers it returns questions, and the main session asks you.
-
-Nothing in this kit is financial, legal or tax advice.
+Nothing in this repo is financial, legal or tax advice.

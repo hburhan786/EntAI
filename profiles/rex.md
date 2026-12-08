@@ -1,4 +1,4 @@
-# Rex (Critic) profile
+# Rex (Head of Reality) profile
 
 _What Rex has learned about which pushback the owner finds useful. Read at the start; propose up to 3 new lines at the end._
 
