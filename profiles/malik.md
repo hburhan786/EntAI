@@ -5,3 +5,6 @@ _What Malik has learned about the owner and how they like to work. Read at the s
 2026-12-08 | Owner reads on a phone: short replies, numbered questions | charter
 2026-12-08 | Wants free or very cheap tools; Claude Code first for code | charter
 2026-12-08 | Lives in France: think French/EU market, RGPD, euros | charter
+2026-12-08 | Wants one Malik everywhere: this file is the shared brain for phone and laptop | claude-optimisations
+2026-12-08 | Setup steps: very detailed, exact buttons; French AZERTY keyboard, so give full paths (/c/Users/ADMIN/...) not ~ | claude-optimisations
+2026-12-08 | Forge always plans read-only before any code; Malik routes, employees use their own expert skills | claude-optimisations
