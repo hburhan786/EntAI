@@ -809,6 +809,7 @@ function home() {
 // ---------- panels ----------
 const levelName = { ceo: 'CEO', manager: 'Manager', employee: 'Employee', intern: 'Intern' };
 function personChip(id) { const p = people[id]; if (!p) return ''; return `<button class="chip" data-person="${esc(id)}"><i style="background:${esc(p.color || '#7fd8ff')}"></i>${esc(p.name.replace('Proposed: ', ''))}</button>`; }
+const safeUrl = u => typeof u === 'string' && /^https:\/\/[^\s"'<>]+$/.test(u);
 function stat(m) { return `<div class="stat"><b>${esc(m.value)}</b><span>${esc(m.label)}</span>${m.note ? `<small>${esc(m.note)}</small>` : ''}</div>`; }
 function panelCompany(id, floor) {
   const c = companies[id]; const staff = Object.values(people).filter(p => p.company === id || (id === 'dev-sensei' && p.id === 'malik')).map(p => p.id);
@@ -817,9 +818,10 @@ function panelCompany(id, floor) {
   $('#pbody').innerHTML = `
     <p class="kicker">${esc(c.type === 'hq' ? 'Headquarters' : c.type === 'tool' ? 'Tool' : 'Branch company')} · <span class="st st-${esc(String(c.status || '').replace(/\s/g, '-'))}">${esc(c.status || '')}</span></p>
     <h2>${esc(c.name)}</h2><p class="lead">${esc(c.tagline || c.mission)}</p><p id="plive" class="plive"></p>
+    ${safeUrl(c.link) ? `<a class="cta" href="${esc(c.link)}" target="_blank" rel="noopener">${esc(c.linkLabel || 'Open ' + c.name)} ↗</a>` : ''}
     ${(c.metrics || []).length ? `<h3>How it's doing</h3><div class="stats">${c.metrics.map(stat).join('')}</div>` : ''}
     ${(c.does || []).length ? `<h3>What it does</h3><ul class="dots">${c.does.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
-    ${(c.built || []).length ? `<h3>What it built</h3><ul class="built">${c.built.map(b => `<li><b>${esc(b.what)}</b><small>${esc(b.when)} · ${esc(b.status)}</small></li>`).join('')}</ul>` : '<h3>What it built</h3><p class="muted">Nothing yet.</p>'}
+    ${(c.built || []).length ? `<h3>What it built</h3><ul class="built">${c.built.map(b => `<li>${safeUrl(b.link) ? `<a class="blink" href="${esc(b.link)}" target="_blank" rel="noopener"><b>${esc(b.what)} ↗</b></a>` : `<b>${esc(b.what)}</b>`}<small>${esc(b.when)} · ${esc(b.status)}</small></li>`).join('')}</ul>` : '<h3>What it built</h3><p class="muted">Nothing yet.</p>'}
     ${c.floors ? `<h3>Floors</h3><div class="floors">${c.floors.map((f, i) => `<button data-floor="${i}" aria-pressed="${floor === i}">${i === 0 ? 'G' : i}<span>${esc(f)}</span></button>`).join('')}</div>` : ''}
     <h3>Team and learning</h3><ul class="growth">${growth}</ul>
     ${prop.length ? `<h3>Proposed hires</h3><p class="muted">Holograms in the building. They start once you approve them with Malik.</p><div class="chips">${prop.map(personChip).join('')}</div>` : ''}
