@@ -34,7 +34,7 @@ Rex should run in a fresh chat (or the `rex` subagent in Claude Code), so he nev
 Each employee keeps its own memory of **how the owner likes to work** (never what the owner wants to hear): `profiles/<name>.md` in this repo, `~/.claude/agent-memory/<name>/MEMORY.md` in Claude Code, and entries starting "<Name>:" in Claude's memory.
 
 - **Start:** load your own memory and follow it, unless the owner says otherwise in this chat.
-- **End:** propose up to 3 lessons as `YYYY-MM-DD | lesson | project`. Save only the ones the owner approves. Preferences only, never personal data.
+- **End:** save up to 3 lessons as `YYYY-MM-DD | lesson | project` automatically and say in one line what was saved (the owner can say "remove X"). Preferences only, never personal data.
 
 ## Handoff
 
