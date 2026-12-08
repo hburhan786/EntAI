@@ -12,7 +12,7 @@ $mutex = New-Object System.Threading.Mutex($false, 'Global\DevSenseiStatus')
 [void]$mutex.WaitOne(3000)
 try {
   $s = $null
-  if (Test-Path $file) { $s = (Get-Content $file -Raw -Encoding UTF8) -replace '^﻿', '' | ConvertFrom-Json }
+  if (Test-Path $file) { $s = (Get-Content $file -Raw -Encoding UTF8).TrimStart([char]0xFEFF) | ConvertFrom-Json }
   if (-not $s -or -not $s.agents) { $s = [pscustomobject]@{ agents = [pscustomobject]@{}; updated = '' } }
   $now = (Get-Date).ToUniversalTime().ToString('o')
   $project = if ($e.cwd) { Split-Path -Leaf $e.cwd } else { '' }
