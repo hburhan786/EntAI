@@ -8,7 +8,7 @@ $e = $raw | ConvertFrom-Json
 $dir = Join-Path $env:USERPROFILE '.dev-sensei'
 New-Item -ItemType Directory -Force -Path $dir | Out-Null
 $file = Join-Path $dir 'status.json'
-$mutex = New-Object System.Threading.Mutex($false, 'Global\DevSenseiStatus')
+$mutex = New-Object System.Threading.Mutex($false, 'Local\DevSenseiStatus')
 [void]$mutex.WaitOne(3000)
 try {
   $s = $null
