@@ -189,6 +189,17 @@
       "staff": [],
       "managedBy": "Dev Sensei HQ (Malik as CEO; Forge builds, Serenity tests, Nova and Rex review reel ideas, Atlas plans, Plato keeps the records)",
       "hiring": "None for now. Malik proposes roles to the owner when a trigger in org/branches/reel-brain.md is hit."
+    },
+    {
+      "id": "ai-learning",
+      "name": "AI Learning",
+      "type": "branch",
+      "status": "active",
+      "mission": "Runs the owner's AI learning path on free Claude Academy courses: daily missions, a weekly plan, belts and an Ask Malik coach.",
+      "repo": "hburhan786/EntAI (org/branches/ai-learning.md); app: AI Learning Academy artifact",
+      "staff": [],
+      "managedBy": "Malik (CEO) with the HQ team for now: Atlas plans the missions, Nova designs the practice and game side, Plato records progress and lessons.",
+      "hiring": "None for now. Malik proposes roles to the owner when a trigger in org/branches/ai-learning.md is hit."
     }
   ],
   "ideas": [
