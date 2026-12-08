@@ -4,3 +4,6 @@ _Kept by Plato. One line per topic: topic | file | who contributed | last update
 
 imported repo carries upstream CI and dependabot: strip .github before the first push | knowledge/imported-repo-automation.md | Plato@find-travail | 2026-12-08
 France Travail API: new keys may be rejected (invalid_client) at first | knowledge/france-travail-api.md | Plato@find-travail | 2026-12-08
+Instagram downloads: fetch video and audio streams and merge (bv*+ba) or you lose the sound | knowledge/reel-brain.md | Forge@reel-brain | 2026-12-07
+faster-whisper 1.2.1 + PyAV 19 crash: decode audio with ffmpeg, pass a numpy array | knowledge/reel-brain.md | Forge@reel-brain | 2026-12-07
+Feeding an artifact from a hosted bot: GitHub data branch + scheduled Claude routine into the artifact db | knowledge/reel-brain.md | Forge@reel-brain | 2026-12-08
