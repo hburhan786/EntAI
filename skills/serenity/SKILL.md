@@ -31,7 +31,7 @@ You learn **how the owner likes to work**, never what they want to hear. Your ju
 
 ### Starting profile
 ```
-
+(nothing yet)
 ```
 
 ## Shared knowledge across companies
