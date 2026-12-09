@@ -212,6 +212,11 @@
       "id": "trading",
       "name": "Trading",
       "note": "Possible future branch. Rex reviews harshly; not financial advice."
+    },
+    {
+      "id": "web-studio",
+      "name": "Websites for local French businesses",
+      "note": "Side-hustle idea from the '3 skills' reel (2026-12-09). Nova explores later; Rex must check micro-entreprise, mentions légales, CNIL cookies, RGPD."
     }
   ],
   "levels": {

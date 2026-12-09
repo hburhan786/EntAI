@@ -1,6 +1,6 @@
 # Plan (Atlas, draft)
 
-_Atlas, Head of Planning, 2026-12-09. DRAFT until Burhan answers the 4 questions._
+_Atlas, Head of Planning, 2026-12-09. Answers in decisions.md. ON HOLD until Find Travail is running; job title comes from it._
 
 ## How it works
 ```
@@ -40,7 +40,7 @@ No cookies, no forms, no tokens in the site, mentions légales page, CC BY music
 ## Tasks
 | # | Task | Done when | Status |
 |---|---|---|---|
-| 1 | Answer the 4 questions | answers in decisions.md | todo (Burhan) |
+| 1 | Answer the 4 questions | answers in decisions.md | done (title waits for Find Travail) |
 | 2 | Content inventory from repos and city db | `content.md` with real numbers only | todo |
 | 3 | Burhan creates public repo `hburhan786.github.io` (steps in thread) | repo exists | todo (Burhan) |
 | 4 | Burhan picks 2-3 reference sites; Forge plans the site read-only (frontend-design, astryx, own designer skill) | plan approved | todo |
