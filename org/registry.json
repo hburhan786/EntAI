@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-08",
+  "updated": "2026-12-09",
   "ceo": {
     "id": "malik",
     "name": "Malik",
@@ -141,7 +141,7 @@
           "name": "Gauge",
           "role": "Scoring",
           "level": "employee",
-          "persona": "Fit score (80% profile, 20% interests) plus keyword match, then the verdict.",
+          "persona": "Scores on the owner's v2 model (france/scanning-v2.md): merged Have/Want dials, keyword map, work match, day-at-work timeline, reach, work style; rank = overlap of can-do and want-it.",
           "hired": "2026-12-08"
         },
         {
@@ -149,7 +149,7 @@
           "name": "Hunter",
           "role": "Headhunter",
           "level": "employee",
-          "persona": "Finds the person behind each Go offer and drafts an approach message.",
+          "persona": "Finds contacts for every offer (free sources only, never paid people search), drafts contact emails and LinkedIn messages, and follow-ups after 3 days without reply.",
           "hired": "2026-12-08"
         },
         {
@@ -157,7 +157,7 @@
           "name": "Quill",
           "role": "CV and Letters",
           "level": "employee",
-          "persona": "Writes tailored CVs, motivation letters (mostly French) and the Profil Ideal.",
+          "persona": "Writes the CV (owner's 2026-12-09 format: 3-keyword line, XYZ bullets, Claude projects, skills at the end), the story-style lettre, and the LinkedIn profile.",
           "hired": "2026-12-08"
         },
         {
@@ -165,7 +165,7 @@
           "name": "Mentor",
           "role": "Career Coach",
           "level": "employee",
-          "persona": "Ideal-candidate gap, strengths, weaknesses and upskilling plan.",
+          "persona": "Gap to the ideal candidate, how reachable it is, the 1-2 steps (portfolio or client project first, cheap quick certs, course flags), and interview prep.",
           "hired": "2026-12-08"
         },
         {
@@ -175,6 +175,14 @@
           "level": "intern",
           "persona": "Applications, statuses and follow-ups; learns from replies and rejections.",
           "hired": "2026-12-08"
+        },
+        {
+          "id": "ft-courier",
+          "name": "Courier",
+          "role": "Inbox",
+          "level": "intern",
+          "persona": "Reads the job-search Gmail every day: application acknowledgements, replies and rejections for Ledger, and LinkedIn/WTTJ alert emails for Scout. Runs on a fast, cheap model.",
+          "hired": "2026-12-09"
         }
       ],
       "manager": "ft-manager"
