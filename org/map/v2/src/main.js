@@ -774,10 +774,10 @@ function shown(o) { while (o) { if (!o.visible) return false; o = o.parent; } re
 function viewCompany(id, floor) {
   const O = companyObjs[id]; const c = O.center; const nf = Math.max(1, 0.9 / camera.aspect);
   if (floor != null && O.floors[floor]) {
-    const y = floor * FH + 1; const W = O.W || 20, Dd = O.D || 20;
+    const y = floor * FH + 1 + (explode.id === id ? ease(explode.k) * GAP * floor : 0); const W = O.W || 20, Dd = O.D || 20;
     fly(new THREE.Vector3(c.x + W * 0.62 * nf, y + W * 0.75 * nf, c.z + Dd * 1.05 * nf), new THREE.Vector3(c.x, y, c.z - 1));
   } else {
-    const h = O.height; const dist = Math.max(h * 1.4, 60) * nf;
+    const h = O.height + (O.floors.length > 1 ? O.floors.length * GAP : 0); const dist = Math.max(h * 1.4, 60) * nf;
     fly(new THREE.Vector3(c.x + dist * 0.8, h * 0.6 + dist * 0.35, c.z + dist * 0.95), new THREE.Vector3(c.x, h * 0.45, c.z));
   }
 }
@@ -790,11 +790,46 @@ function viewPerson(id) {
   const nf = Math.max(1, 0.9 / camera.aspect);
   fly(wp.clone().addScaledVector(out, 8.5 * nf).add(new THREE.Vector3(0, 5.2 * nf, 0)), wp, 1.5);
 }
+// ---------- exploded view: tap a building, its floors fly apart ----------
+const GAP = 3.4; let explode = { id: null, k: 0, target: 0 }; const floorLabels = {};
+{ const st = document.createElement('style'); st.textContent = '.tag.floorlab{padding:4px 10px;font-size:12px;border-left:3px solid var(--acc);border-radius:8px}.tag.floorlab b{color:var(--acc);margin-right:6px}'; document.head.appendChild(st); }
+function setExplode(id) {
+  if (explode.id && explode.id !== id) { explode.target = 0; explode.next = id; return; }
+  explode.id = id || explode.id; explode.target = id ? 1 : 0; explode.next = null;
+  if (id) makeFloorLabels(id);
+}
+function makeFloorLabels(id) {
+  const O = companyObjs[id]; const names = companies[id]?.floors || [];
+  if (!O || floorLabels[id]?.O === O) return;
+  clearFloorLabels(id);
+  floorLabels[id] = { O, list: O.floors.map((fl, i) => {
+    const L = label('', 'floorlab', fl, 0, () => select('company', id, { floor: i }));
+    L.el.innerHTML = `<b>${i === 0 ? 'G' : i}</b>${esc(names[i] || 'Floor ' + i)}`;
+    L.off.set((O.W || 20) / 2 + 1.5, FH * 0.55, (O.D || 20) / 2); L.wx = (O.W || 20) / 2 + 1.5; L.co = id; return L; }) };
+}
+function clearFloorLabels(id) { const f = floorLabels[id]; if (!f) return; for (const L of f.list) { L.el.remove(); labels.splice(labels.indexOf(L), 1); } delete floorLabels[id]; }
+function applyExplode(dt) {
+  if (!explode.id) return;
+  const O = companyObjs[explode.id]; if (!O) { explode = { id: null, k: 0, target: 0 }; return; }
+  const before = explode.k;
+  explode.k = reduce ? explode.target : explode.k + (explode.target - explode.k) * Math.min(1, dt * 3.2);
+  if (Math.abs(explode.k - explode.target) < 0.002) explode.k = explode.target;
+  if (explode.k === before && explode.k !== 0 && explode.k !== 1) return;
+  const e = ease(explode.k), n = O.floors.length;
+  O.group.children.forEach(ch => {
+    if (ch.userData.baseY == null) ch.userData.baseY = ch.position.y;
+    const fi = O.floors.indexOf(ch);
+    ch.position.y = ch.userData.baseY + e * GAP * (fi === -1 ? n : fi);
+  });
+  if (explode.k === 0 && explode.target === 0) { const nx = explode.next; explode = { id: null, k: 0, target: 0 }; if (nx) setExplode(nx); }
+}
 function select(kind, id, opts = {}) {
   selected = { kind, id };
   const companyId = kind === 'person' ? people[id]?.company : id;
   const fl = kind === 'person' ? people[id]?.floor : opts.floor;
   setCutaway(companyObjs[companyId]?.floors.length ? companyId : null, fl);
+  if (kind === 'company' && fl == null && companyObjs[id]?.floors.length > 1) setExplode(id);
+  else if (!(explode.id && explode.id === companyId && explode.target === 1)) setExplode(null);
   if (kind === 'person') { viewPerson(id); panelPerson(id); }
   else if (kind === 'idea') { viewCompany(id); panelIdea(id); }
   else { viewCompany(id, opts.floor); panelCompany(id, opts.floor); }
@@ -802,7 +837,7 @@ function select(kind, id, opts = {}) {
   try { if (location.hash !== '#' + id) history.replaceState(null, '', '#' + id); } catch (e) {}
 }
 function home() {
-  selected = null; setCutaway(null, null); fly(new THREE.Vector3(150, 120, 190), new THREE.Vector3(0, 12, 0));
+  selected = null; setCutaway(null, null); setExplode(null); fly(new THREE.Vector3(150, 120, 190), new THREE.Vector3(0, 12, 0));
   $('#panel').classList.remove('open'); offset(false); try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
 }
 
@@ -934,6 +969,7 @@ function frame() {
   if (!reduce) { updateCars(dt); for (const j of cranes) j.rotation.y = Math.sin(tAcc * 0.12) * 1.1; }
   for (const m of mixers) m.update(dt);
   updateRobots(dt);
+  applyExplode(dt);
   for (const b of blinkers) b.material.emissiveIntensity = (Math.sin(tAcc * 3) > 0.6) ? 5 : 0.3;
   sun.target.position.copy(controls.target); sun.target.position.y = 0;
   if (sun.intensity > 0) { const d = sun.position.clone().normalize().multiplyScalar(400); sun.position.copy(controls.target).add(d); }
@@ -941,11 +977,13 @@ function frame() {
   // labels
   const W = wrap.clientWidth, H = wrap.clientHeight; const camDist = camera.position.distanceTo(controls.target);
   for (const L of labels) {
+    if (L.wx != null) L.off.x = W < 760 ? 0 : L.wx;
     L.obj.getWorldPosition(tmp); tmp.add(L.off);
     const d = camera.position.distanceTo(tmp);
     tmp.project(camera);
-    const person = L.cls.startsWith('person');
-    const show = shown(L.obj) && tmp.z < 1 && Math.abs(tmp.x) < 1.1 && Math.abs(tmp.y) < 1.1 && (person ? !!cutState && L.co === cutState.id && L.floor === cutState.floor && d < 60 : camDist > 25 || d > 40);
+    const person = L.cls.startsWith('person'), floorLab = L.cls === 'floorlab';
+    const exploded = explode.id && L.co === explode.id && explode.k > 0.75 && !cutState;
+    const show = shown(L.obj) && tmp.z < 1 && Math.abs(tmp.x) < 1.1 && Math.abs(tmp.y) < 1.1 && (floorLab ? exploded : person ? (!!cutState && L.co === cutState.id && L.floor === cutState.floor && d < 60) || (exploded && d < 140) : camDist > 25 || d > 40);
     L.el.style.display = show ? '' : 'none';
     if (show) L.el.style.transform = `translate(-50%,-100%) translate(${(tmp.x * 0.5 + 0.5) * W}px,${(-tmp.y * 0.5 + 0.5) * H}px)`;
   }
@@ -963,7 +1001,7 @@ function rebuild(id) {
   O.group.parent?.remove(O.group);
   for (let i = pickables.length - 1; i >= 0; i--) if (pickables[i].userData.pick?.id === id) { scene.remove(pickables[i]); pickables.splice(i, 1); }
   const L = coLabels[id]; if (L) { L.el.remove(); labels.splice(labels.indexOf(L), 1); delete coLabels[id]; }
-  delete companyObjs[id];
+  delete companyObjs[id]; clearFloorLabels(id); if (explode.id === id) explode = { id: null, k: 0, target: 0 };
   const { x, z } = O.center; const staff = Object.values(people).filter(p => p.company === id && !p.proposed).length;
   if (want === 'idea') buildIdea(id, x, z, c.name || id); else if (want === 'site') buildSite(id, x, z, c.name || id); else buildTowerFor(id, x, z, c.name || id, staff);
   makeCompanyLabel(id);
