@@ -23,6 +23,14 @@ CV PDF ── QR code ──> site
 ## RGPD and security
 No cookies, no forms, no tokens in the site, mentions légales page, CC BY music credit.
 
+## Design method (from reel "3 skills for better Claude websites", 2026-12-09)
+- **Start from references:** Burhan picks 2 or 3 sites he loves (Awwwards, Details.so). Forge builds "in the style of" them, never from a blank prompt.
+- **Designer:** Anthropic's official `frontend-design` plugin (free) plus astryx tokens. Picks fonts and colours that fit, then screenshots and checks its own page.
+- **Animator:** scroll text reveals, parallax, objects following the mouse, plus the 3D city. Animated and alive, never the calm Unslop look he rejected.
+- **Library:** only free parts (GSAP core, three.js, free ThreeUI or Details.so pieces). No Pro tiers.
+- **Our own skill:** Forge writes a small "Dev Sensei designer" skill. Writing our own looks better on a CV than copying one, and it becomes a case study on the site (reference, then skills, then result).
+- **Performance guard (Rex):** the first screen loads fast on a phone, motion is cut when reduced-motion is on, text stays real text for SEO, and Lighthouse scores above 90.
+
 ## Milestones
 - **M1 Content (Plato + Burhan):** list of projects with dates, real numbers, one-line results; target role; photo yes/no.
 - **M2 Site v1 (Forge):** one page, FR/EN, hero, counters, project cards, AI team, timeline, contact.
@@ -35,7 +43,7 @@ No cookies, no forms, no tokens in the site, mentions légales page, CC BY music
 | 1 | Answer the 4 questions | answers in decisions.md | done (title waits for Find Travail) |
 | 2 | Content inventory from repos and city db | `content.md` with real numbers only | todo |
 | 3 | Burhan creates public repo `hburhan786.github.io` (steps in thread) | repo exists | todo (Burhan) |
-| 4 | Forge plans the site read-only (astryx or not) | plan approved | todo |
+| 4 | Burhan picks 2-3 reference sites; Forge plans the site read-only (frontend-design, astryx, own designer skill) | plan approved | todo |
 | 5 | Build site v1 | live on GitHub Pages | todo |
 | 6 | Stats Action | counters show real totals | todo |
 | 7 | Install brag on laptop, make the video | `brag.mp4` on the site | todo |
