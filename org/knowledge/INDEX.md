@@ -10,3 +10,4 @@ Feeding an artifact from a hosted bot: GitHub data branch + scheduled Claude rou
 Claude Code: opusplan + model, effort and max 2 preloaded skills per subagent | ../claude-code/MODELS-AND-SKILLS.md | Malik@dev-sensei | 2026-12-08
 Claude Code: plan mode before every build, CLAUDE.md layers (user and project), commit per task | knowledge/claude-code-workflow.md | Malik@dev-sensei | 2026-12-08
 Claude Academy moved to academy.claude.com (skilljar closing); course time estimates | knowledge/claude-academy.md | Malik@ai-learning, Atlas@ai-learning | 2026-12-08
+- [public-apis](public-apis.md): directory of ~2,700 free APIs; how to pick one safely
