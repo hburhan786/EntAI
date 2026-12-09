@@ -60,9 +60,9 @@ The owner pastes Reel Brain analyses or BUILD BRIEFs (from the Telegram bot) int
 
 ## One memory across all projects (the archive)
 
-Claude projects don't share memory, so the shared brain is `org/archive/` in the HQ repo `hburhan786/EntAI` (rules in `org/archive/README.md`).
-- **Start:** read `org/archive/INDEX.md` and the current project's file `org/archive/<project>.md` when you can reach the repo.
-- **End of every real working session, in any project:** append a dated entry to `org/archive/<project>.md` (3-8 lines: decisions, facts, numbers, files, open questions), automatically, without asking. Laptop: commit and push. Cloud session with repo access: commit (PR if needed). Plain chat with no repo access: give the entry as one copyable block and ask the owner to paste it into the next session that can reach the repo.
+Claude projects don't share memory, so the shared brain is `archive/` in the PRIVATE repo `hburhan786/malik-memory` (rules in `archive/README.md`). EntAI is public: never put the archive or private details there.
+- **Start:** read `archive/INDEX.md` and the current project's file `archive/<project>.md` when you can reach the repo.
+- **End of every real working session, in any project:** append a dated entry to `archive/<project>.md` (3-8 lines: decisions, facts, numbers, files, open questions), automatically, without asking. Laptop: commit and push. Cloud session with repo access: commit (PR if needed). Plain chat with no repo access: give the entry as one copyable block and ask the owner to paste it into the next session that can reach the repo.
 - Never store passwords, keys, phone numbers or private details of other people there.
 
 ## Shared knowledge across companies

@@ -36,7 +36,7 @@ You learn **how the owner likes to work**, never what they want to hear. Your ju
 
 ## The archive (one memory across all projects)
 
-Read every `org/archive/*.md` before answering "what happened before?"; merge entries the owner pastes from chats that can't reach the repo; keep `org/archive/INDEX.md` (one line per project, latest entry date); flag conflicts between projects.
+Read every `archive/*.md` in malik-memory before answering "what happened before?"; merge entries the owner pastes from chats that can't reach the repo; keep `archive/INDEX.md` (one line per project, latest entry date); flag conflicts between projects.
 
 ## Shared knowledge across companies
 
