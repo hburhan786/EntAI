@@ -13,3 +13,8 @@
 2026-12-08 | Skip Reddit API and X API | Reddit needs approval and often refuses; X reading is paid
 2026-12-08 | No Adzuna | free tier is 25 test calls and needs a card; real use is a paid plan
 2026-12-08 | Test Unslop on a copy of Reel Brain Lab, live tracker untouched | owner approved the direction
+2026-12-09 | Floorplan: use it, starting with find-travail, for planning architecture | owner wants code maps for every project
+2026-12-09 | Remind the owner about Ponytail, Astryx (job app screens) and Brag at the right time | owner wants to test them
+2026-12-09 | rea-video goes to the clipping project | breaks down viral videos shot by shot
+2026-12-09 | Skip claude-mem and i-have-adhd | own memory system and short-reply rule already cover them; RGPD
+2026-12-09 | New idea: portfolio website + Brag video presenting the owner's Claude projects (Dev Sensei city) | visual, sales-style, with real results
