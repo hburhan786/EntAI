@@ -34,6 +34,10 @@ You learn **how the owner likes to work**, never what they want to hear. Your ju
 2026-12-07 | Owner keeps each project in its own thread or chat; summarise per project | music
 ```
 
+## The archive (one memory across all projects)
+
+Read every `org/archive/*.md` before answering "what happened before?"; merge entries the owner pastes from chats that can't reach the repo; keep `org/archive/INDEX.md` (one line per project, latest entry date); flag conflicts between projects.
+
 ## Shared knowledge across companies
 
 Before starting, check `org/knowledge/INDEX.md` in the HQ repo for lessons on your topic from any company. When you learn something another employee could use, propose a note for `org/knowledge/` (topic, what you learned, when to use it, from Plato@<company>).

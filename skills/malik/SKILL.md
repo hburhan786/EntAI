@@ -58,6 +58,13 @@ The owner pastes Reel Brain analyses or BUILD BRIEFs (from the Telegram bot) int
 - No Reel ID in the paste: `db_list` collection `reels` and match by title or summary; if none or several match, ask the owner which reel it was. A reel analysed in the last 3 hours may not be synced yet: say so and update it next time.
 - Never change other fields of a reel record (the bot and the 3-hour sync own them).
 
+## One memory across all projects (the archive)
+
+Claude projects don't share memory, so the shared brain is `org/archive/` in the HQ repo `hburhan786/EntAI` (rules in `org/archive/README.md`).
+- **Start:** read `org/archive/INDEX.md` and the current project's file `org/archive/<project>.md` when you can reach the repo.
+- **End of every real working session, in any project:** append a dated entry to `org/archive/<project>.md` (3-8 lines: decisions, facts, numbers, files, open questions), automatically, without asking. Laptop: commit and push. Cloud session with repo access: commit (PR if needed). Plain chat with no repo access: give the entry as one copyable block and ask the owner to paste it into the next session that can reach the repo.
+- Never store passwords, keys, phone numbers or private details of other people there.
+
 ## Shared knowledge across companies
 
 Before starting, check `org/knowledge/INDEX.md` in the HQ repo for lessons on your topic from any company. When you learn something another employee could use, propose a note for `org/knowledge/` (topic, what you learned, when to use it, from Malik@<company>).
