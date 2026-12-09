@@ -22,6 +22,8 @@ Written by Forge for Dev Sensei, 2026-12-09. Works together with Anthropic's off
 - Use free libraries only: GSAP core with ScrollTrigger, three.js, and plain CSS. No Pro or paid tiers.
 - Respect `prefers-reduced-motion`: show a still version.
 
+- Use the named effects chosen in `docs/portfolio/effects.md` and name them in every build step. At most 3 heavy WebGL effects.
+
 ## 4. Real data only
 - Numbers come from `stats.json` (GitHub Action) or the city database. If a number is unknown, leave it out.
 - Every project card has a problem, what was built, a result, and a date.
