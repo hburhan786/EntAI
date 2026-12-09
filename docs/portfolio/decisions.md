@@ -13,3 +13,4 @@ YYYY-MM-DD | decision | reason
 2026-12-09 | Design method: reference sites + official frontend-design plugin + own designer skill, free animation libraries only | reel '3 skills for better Claude websites'; avoids AI-slop look, $0
 2026-12-09 | Write the designer skill and starter prompt now | Burhan said yes
 2026-12-09 | Websites for local French businesses: Nova explores later as its own idea | Burhan said yes; side-hustle idea from the same reel
+2026-12-09 | Effects: particle portrait hero, exploded Dev Sensei tower, spiral gallery, plus accordion, before/after, ASCII; max 3 heavy WebGL | reel '10 named website effects'; Rex: speed and phones

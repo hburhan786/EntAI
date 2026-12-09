@@ -43,7 +43,7 @@ No cookies, no forms, no tokens in the site, mentions légales page, CC BY music
 | 1 | Answer the 4 questions | answers in decisions.md | done (title waits for Find Travail) |
 | 2 | Content inventory from repos and city db | `content.md` with real numbers only | todo |
 | 3 | Burhan creates public repo `hburhan786.github.io` (steps in thread) | repo exists | todo (Burhan) |
-| 4 | Burhan picks 2-3 reference sites; Forge plans the site read-only (frontend-design, astryx, own designer skill) | plan approved | todo |
+| 4 | **Reminder: Malik asks Burhan for 2-3 Awwwards reference sites** when the work starts; Forge plans with effects.md; Forge plans the site read-only (frontend-design, astryx, own designer skill) | plan approved | todo |
 | 5 | Build site v1 | live on GitHub Pages | todo |
 | 6 | Stats Action | counters show real totals | todo |
 | 7 | Install brag on laptop, make the video | `brag.mp4` on the site | todo |
