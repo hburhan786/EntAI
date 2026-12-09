@@ -29,3 +29,9 @@ Reference site + named effect + designer skill. Example:
 
 ## Possible extra project
 An "Effects Lab" page: one live demo per effect, with the prompt used, the code, and the fallback. It's good proof for Paris agencies, and it can become a sales demo for the web-studio idea. Decide when the site work starts.
+
+## Already live in the artifacts (2026-12-09, test run for the site)
+- **Dev Sensei City:** exploded view. Tap a building and its floors fly apart, each floor and robot labelled; tap a floor label to enter it. Source `org/map/v2/src/main.js`.
+- **Reel Brain Lab:** image accordion of reels that became projects, each with a before/after slider ("the reel said" vs "what we built"). Source in project files `reel-bot/tracker-artifact/index.html`.
+- **AI Learning Academy:** belt ceremony. Particles assemble into the belt and burst into streaks on tap (dither-explosion style), plus sparks on each "Mission done". A "Preview the belt ceremony" button is in the Belts card. Source in project files `learning/academy-artifact/index.html`.
+All three have phone and reduced-motion fallbacks.
