@@ -12,3 +12,4 @@ _What Malik has learned about the owner and how they like to work. Read at the s
 2026-12-08 | Owner asks for a real test before accepting a doc-based answer | dev-sensei
 2026-12-08 | Owner holds pushes and PRs until he says so; commit locally only | dev-sensei
 2026-12-08 | Save Malik lessons automatically, never ask the owner to approve them | claude-optimisations
+2026-12-09 | Owner wants a portfolio site + promo video to sell his profile; keep it real-numbers only, recruiter-first | portfolio

@@ -1,6 +1,6 @@
 # Portfolio website and promo video (idea)
 
-From Malik, 2026-12-09. Status: idea. Own thread in the AI Dev Sensei project.
+From Malik, 2026-12-09. Status: idea. Full files now in `docs/portfolio/` (context, idea, evaluation, plan, decisions). Own thread in the AI Dev Sensei project.
 
 ## What the owner wants
 - A **website** that presents everything he builds with Claude: the Dev Sensei team (Malik and the employees), the city, and each project, and how each one came about since he started.
