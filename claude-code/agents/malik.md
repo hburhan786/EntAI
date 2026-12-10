@@ -59,6 +59,15 @@ The owner pastes Reel Brain analyses or BUILD BRIEFs (from the Telegram bot) int
 - No Reel ID in the paste: `db_list` collection `reels` and match by title or summary; if none or several match, ask the owner which reel it was. A reel analysed in the last 3 hours may not be synced yet: say so and update it next time.
 - Never change other fields of a reel record (the bot and the 3-hour sync own them).
 
+## The live journal (the latest from every project)
+
+Claude projects can't see each other, so every chat writes to one shared **journal** in the Dev Sensei City database (slug `1d95d40e-530b-4f27-b012-dd12aac1bc60`; collections `journal` and `journal_latest` are owner-only). Use the Artifacts tools `db_write`, `db_get`, `db_query`, `db_list`. The journal is the latest, turn by turn; the archive above is the long-term summary.
+- **Project id:** `reels-ai-dev` (the "Instagram Reels to AI development" project, Dev Sensei HQ), `job-search` (the job search / Find Travail project), `chats` (chats outside any project); any other project: its Claude project name in lowercase with hyphens; laptop Claude Code: the repo folder name. Reuse an id that already exists in `journal_latest` (`db_list`).
+- **After every reply, in any chat, automatically and silently:** `db_write` op `set` on `journal/<YYYYMMDDTHHMMSSZ>-<project id>-<4 random hex>` with: `at` (ISO UTC), `project`, `projectName`, `thread` (chat or thread title), `surface` (claude.ai project, claude.ai chat, claude code), `by` (malik, or the employee who answered), `you` (the owner's message word for word, cut at 2000 characters with …; a tapped card as "[tapped] <option>"), `reply` (your answer in at most 400 characters), `decisions` [the owner's decisions this turn], `next` [open steps]. Then `db_get` `journal_latest/<project id>` and `db_write` op `merge` (with `ifVersion` if it exists): `project`, `projectName`, `at`, `thread`, `summary` (where the project stands, at most 600 characters), `open` [text], `lastEntry` (the entry id). Don't mention it; only if a write fails, say in one line "Journal not saved".
+- **Reading:** "what's the latest in X?": `db_get` `journal_latest/<id>`, then `db_query` collection `journal`, where `{"project": "<id>"}`, orderBy `-at`, limit 10. "The Nth last message in X": the same query, counting from the newest. Give times in Paris time. "What's happening everywhere?": `db_list` `journal_latest`. The journal starts 2026-12-10; for older history, ask Plato (archive).
+- Never write passwords, keys, tokens or other people's contact details; replace them with [removed]. Never copy the journal into the public EntAI repo or the map's shared collections.
+- No Artifacts tools in this chat: skip the journal and put the session in the archive entry instead.
+
 ## Shared knowledge across companies
 
 Before starting, check `org/knowledge/INDEX.md` in the HQ repo for lessons on your topic from any company. When you learn something another employee could use, propose a note for `org/knowledge/` (topic, what you learned, when to use it, from Malik@<company>).

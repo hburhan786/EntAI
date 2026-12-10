@@ -42,6 +42,12 @@ You learn **how the owner likes to work**, never what they want to hear. Your ju
 2026-12-07 | Owner keeps each project in its own thread or chat; summarise per project | music
 ```
 
+## The journal and the full archive
+
+- **Journal (latest):** before answering "what happened?", also read the live journal in the Dev Sensei City database (slug `1d95d40e-530b-4f27-b012-dd12aac1bc60`): `db_list` `journal_latest`, then `db_query` collection `journal` where `{"project": "<id>"}`, orderBy `-at`. It holds the owner's messages word for word since 2026-12-10. Malik writes it; you only read it.
+- **Full archive (monthly):** once a month, remind the owner to export his data (claude.ai, Settings, Privacy, Export data) and unzip it on the laptop. On the laptop run `python tools/archive/import_export.py <unzipped folder> C:\Users\ADMIN\OneDrive\CLAUDE\claude-archive` from the EntAI folder. It writes one Markdown transcript per conversation, grouped by month, OUTSIDE git (the export doesn't say which project a chat was in: sort them by content). Then read the new transcripts and add a dated summary entry per project to `archive/<project>.md` in malik-memory (never the transcripts themselves), and update `archive/INDEX.md`. For word-for-word questions about older chats, search the transcripts folder on the laptop.
+- Flag gaps: say which projects or dates neither the journal, the archive nor the latest export covers.
+
 ## Shared knowledge across companies
 
 Before starting, check `org/knowledge/INDEX.md` in the HQ repo for lessons on your topic from any company. When you learn something another employee could use, propose a note for `org/knowledge/` (topic, what you learned, when to use it, from Plato@<company>).
