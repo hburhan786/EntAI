@@ -208,6 +208,24 @@
       "staff": [],
       "managedBy": "Malik (CEO) with the HQ team for now: Atlas plans the missions, Nova designs the practice and game side, Plato records progress and lessons.",
       "hiring": "None for now. Malik proposes roles to the owner when a trigger in org/branches/ai-learning.md is hit."
+    },
+    {
+      "id": "small-business-it",
+      "name": "IT for Small Businesses",
+      "type": "branch",
+      "status": "setting up",
+      "manager": null,
+      "staff": [],
+      "note": "Merges OGP Automation and Finding Epicerie clients (2026-12-10). Hires when work starts."
+    },
+    {
+      "id": "trading",
+      "name": "Trading",
+      "type": "branch",
+      "status": "paused",
+      "manager": null,
+      "staff": [],
+      "note": "Mission Control frozen since 31 Oct. Not financial advice. Hires when work starts."
     }
   ],
   "ideas": [
@@ -219,7 +237,7 @@
     {
       "id": "trading",
       "name": "Trading",
-      "note": "Possible future branch. Rex reviews harshly; not financial advice."
+      "note": "Now a branch company (see companies). Kept here because the city map places it on this lot."
     },
     {
       "id": "web-studio",
