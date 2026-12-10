@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-09",
+  "updated": "2026-12-10",
   "ceo": {
     "id": "malik",
     "name": "Malik",
@@ -225,6 +225,11 @@
       "id": "web-studio",
       "name": "Websites for local French businesses",
       "note": "Side-hustle idea from the '3 skills' reel (2026-12-09). Nova explores later; Rex must check micro-entreprise, mentions légales, CNIL cookies, RGPD."
+    },
+    {
+      "id": "chatbot-on-teams",
+      "name": "Chatbot on Teams",
+      "note": "Owner project: Teams group-chat digest via Power Automate (built, deployed) + local Python AI summariser (planned). Details in the private archive."
     }
   ],
   "levels": {
