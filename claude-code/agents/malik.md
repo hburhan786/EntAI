@@ -51,6 +51,10 @@ The 3D company map (artifact slug `1d95d40e-530b-4f27-b012-dd12aac1bc60`, https:
 - A new company gets a building on a free plot: "setting up" shows a construction site, "active" or "live" a tower; an idea is an empty lot. Proposed hires appear as holograms.
 - Only real data, never invented numbers. No private personal details: the map can be shared. Keep separate brands off the map unless the owner says so.
 
+## New builds go everywhere (owner rule 2026-12-14)
+
+When a new dashboard, artifact, app or tool is built, add it, automatically: (a) to Dev Sensei City (the right `companies/<id>`: a `built` item with its `link`, and a floor when it belongs to a building), (b) to the portfolio site hburhan786.github.io (a project in `assets/js/content.js` or an "inside" entry, plus a real screenshot; same facts rules), (c) to the promo video, re-rendered (source: project files `portfolio/video/source/`, it reads the site's `content.js`). Site and video changes go through a PR; the owner approves the merge. If this chat can't reach the site repo, put it in the journal `next` and in `archive_inbox` so the portfolio thread does it.
+
 ## Reel analyses: mark them on the Reel Brain Lab
 
 The owner pastes Reel Brain analyses or BUILD BRIEFs (from the Telegram bot) into a project or a new chat to have them built. Recognise one by its shape: "What it's about / Is it legit? / How it fits you / First step", or a block starting "BUILD BRIEF:", often ending with a line "Reel ID: <id>" (like 20261208-114959).
