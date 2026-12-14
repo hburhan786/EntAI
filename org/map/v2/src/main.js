@@ -727,7 +727,14 @@ function applyStatus(v, source) {
   }
   refreshLiveUi();
 }
-function workingIn(companyId) { return Object.values(people).filter(p => p.company === companyId && !p.proposed && isWorking(p.id)).map(p => p.name); }
+// Own staff glow whenever they work; HQ crew glow in a branch only while their laptop session is in one of its folders.
+function workingFor(pid, cid) {
+  const p = people[pid]; if (!p || p.proposed || !isWorking(pid)) return false;
+  if (!cid || p.company === cid) return true;
+  const f = companies[cid]?.folders || []; const proj = String(status.agents[pid]?.project || '').toLowerCase();
+  return f.some(x => proj.includes(String(x).toLowerCase()));
+}
+function workingIn(companyId) { const crew = companies[companyId]?.crew || []; return Object.values(people).filter(p => (p.company === companyId || crew.includes(p.id)) && workingFor(p.id, companyId)).map(p => p.name); }
 function refreshLiveUi() {
   const el = $('#live'); const n = Object.keys(people).filter(isWorking).length;
   const when = status.updated ? new Date(status.updated) : null;
@@ -843,22 +850,46 @@ function home() {
 
 // ---------- panels ----------
 const levelName = { ceo: 'CEO', manager: 'Manager', employee: 'Employee', intern: 'Intern' };
-function personChip(id) { const p = people[id]; if (!p) return ''; return `<button class="chip" data-person="${esc(id)}"><i style="background:${esc(p.color || '#7fd8ff')}"></i>${esc(p.name.replace('Proposed: ', ''))}</button>`; }
+function personChip(id, cid) { const p = people[id]; if (!p) return ''; return `<button class="chip${workingFor(id, cid) ? ' busy' : ''}" data-person="${esc(id)}"><i style="background:${esc(p.color || '#7fd8ff')}"></i>${esc(p.name.replace('Proposed: ', ''))}</button>`; }
 const safeUrl = u => typeof u === 'string' && /^https:\/\/[^\s"'<>]+$/.test(u);
 function stat(m) { return `<div class="stat"><b>${esc(m.value)}</b><span>${esc(m.label)}</span>${m.note ? `<small>${esc(m.note)}</small>` : ''}</div>`; }
+const fmtDate = d => { const t = Date.parse(d); return isNaN(t) ? String(d || '') : new Date(t).toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' }); };
+function artifactList(c) {
+  const out = [], seen = new Set();
+  const push = (name, link, note) => { if (!safeUrl(link) || seen.has(link)) return; seen.add(link); out.push({ name, link, note }); };
+  for (const a of c.artifacts || []) push(a.name, a.link, a.note);
+  if (c.link) push(c.linkLabel ? c.linkLabel.replace(/^Open (the )?/, '') : c.name, c.link, '');
+  for (const b of c.built || []) push(b.what, b.link, b.when);
+  return out;
+}
+function sections(c, floor) {
+  const arts = artifactList(c);
+  const built = c.built || [];
+  return `
+    ${c.updated ? `<p class="upd">Last update ${esc(fmtDate(c.updated.at || c.updated))}${c.updated.text ? ' · ' + esc(c.updated.text) : ''}</p>` : ''}
+    ${safeUrl(c.link) ? `<a class="cta" href="${esc(c.link)}" target="_blank" rel="noopener">${esc(c.linkLabel || 'Open ' + c.name)} ↗</a>` : ''}
+    ${(c.metrics || []).length ? `<h3>In numbers</h3><div class="stats">${c.metrics.map(stat).join('')}</div>` : ''}
+    ${(c.does || []).length ? `<h3>What it does</h3><ul class="dots">${c.does.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+    ${(c.activities || []).length ? `<h3>Activities now</h3><ul class="dots act">${c.activities.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+    ${(c.includes || []).length ? `<h3>Inside this company</h3><ul class="built">${c.includes.map(x => `<li><b>${esc(x.name)}</b><small>${esc(x.what || '')}${x.status ? ' · ' + esc(x.status) : ''}</small></li>`).join('')}</ul>` : ''}
+    ${arts.length ? `<h3>Artifacts and apps (${arts.length})</h3><div class="arts">${arts.map(a => `<a href="${esc(a.link)}" target="_blank" rel="noopener"><b>${esc(a.name)} ↗</b>${a.note ? `<small>${esc(a.note)}</small>` : ''}</a>`).join('')}</div>` : ''}
+    ${built.length ? `<h3>Accomplished so far (${built.length})</h3><ul class="built">${built.map(b => `<li>${safeUrl(b.link) ? `<a class="blink" href="${esc(b.link)}" target="_blank" rel="noopener"><b>${esc(b.what)} ↗</b></a>` : `<b>${esc(b.what)}</b>`}<small>${esc(b.when)} · ${esc(b.status)}</small></li>`).join('')}</ul>` : `<h3>Accomplished so far</h3><p class="muted">Nothing yet.</p>`}
+    ${c.next ? `<h3>Next step</h3><p>${esc(c.next)}</p>` : ''}
+    ${c.floors ? `<h3>Floors</h3><div class="floors">${c.floors.map((f, i) => `<button data-floor="${i}" aria-pressed="${floor === i}">${i === 0 ? 'G' : i}<span>${esc(f)}</span></button>`).join('')}</div>` : ''}`;
+}
 function panelCompany(id, floor) {
   const c = companies[id]; const staff = Object.values(people).filter(p => p.company === id || (id === 'dev-sensei' && p.id === 'malik')).map(p => p.id);
   const hired = staff.filter(s => !people[s].proposed), prop = staff.filter(s => people[s].proposed);
-  const growth = hired.length ? hired.map(s => `<li><span>${personChip(s)}</span><small>${esc(people[s].memory || 'No learning log yet')}</small></li>`).join('') : '<li class="muted">No employees hired yet.</li>';
+  const crew = (c.crew || []).filter(s => people[s] && !hired.includes(s));
+  const growth = hired.length ? hired.map(s => `<li><span>${personChip(s, id)}</span><small>${esc(people[s].memory || 'No learning log yet')}</small></li>`).join('') : '<li class="muted">No employees of its own yet.</li>';
   $('#pbody').innerHTML = `
     <p class="kicker">${esc(c.type === 'hq' ? 'Headquarters' : c.type === 'tool' ? 'Tool' : 'Branch company')} · <span class="st st-${esc(String(c.status || '').replace(/\s/g, '-'))}">${esc(c.status || '')}</span></p>
     <h2>${esc(c.name)}</h2><p class="lead">${esc(c.tagline || c.mission)}</p><p id="plive" class="plive"></p>
-    ${safeUrl(c.link) ? `<a class="cta" href="${esc(c.link)}" target="_blank" rel="noopener">${esc(c.linkLabel || 'Open ' + c.name)} ↗</a>` : ''}
-    ${(c.metrics || []).length ? `<h3>How it's doing</h3><div class="stats">${c.metrics.map(stat).join('')}</div>` : ''}
-    ${(c.does || []).length ? `<h3>What it does</h3><ul class="dots">${c.does.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
-    ${(c.built || []).length ? `<h3>What it built</h3><ul class="built">${c.built.map(b => `<li>${safeUrl(b.link) ? `<a class="blink" href="${esc(b.link)}" target="_blank" rel="noopener"><b>${esc(b.what)} ↗</b></a>` : `<b>${esc(b.what)}</b>`}<small>${esc(b.when)} · ${esc(b.status)}</small></li>`).join('')}</ul>` : '<h3>What it built</h3><p class="muted">Nothing yet.</p>'}
-    ${c.floors ? `<h3>Floors</h3><div class="floors">${c.floors.map((f, i) => `<button data-floor="${i}" aria-pressed="${floor === i}">${i === 0 ? 'G' : i}<span>${esc(f)}</span></button>`).join('')}</div>` : ''}
+    ${hired.length + crew.length ? `<div class="chips crew">${hired.concat(crew).map(s => personChip(s, id)).join('')}</div><p class="muted tiny">Green glow = working right now, live from the laptop Claude Code sessions.</p>` : ''}
+    ${c.mission && c.tagline ? `<p class="mission">${esc(c.mission)}</p>` : ''}
+    ${sections(c, floor)}
     <h3>Team and learning</h3><ul class="growth">${growth}</ul>
+    ${crew.length ? `<p class="muted">HQ staff who work here: ${crew.map(s => esc(people[s].name)).join(', ')}.</p>` : ''}
     ${prop.length ? `<h3>Proposed hires</h3><p class="muted">Holograms in the building. They start once you approve them with Malik.</p><div class="chips">${prop.map(personChip).join('')}</div>` : ''}
     <h3>Shared knowledge library</h3><p class="muted">${F.knowledgeEntries} lessons filed so far. Plato adds one after real work.</p>
     ${c.repo ? `<p class="repo">Repository: <a href="https://github.com/${esc(c.repo)}" target="_blank" rel="noopener">${esc(c.repo)}</a></p>` : ''}`;
@@ -868,6 +899,7 @@ function panelIdea(id) {
   const i = companies[id];
   $('#pbody').innerHTML = `<p class="kicker">Idea · empty lot</p><h2>${esc(i.name)}</h2><p class="lead">${esc(i.tagline || i.mission || '')}</p>
   ${(i.does || []).length ? `<h3>What it would do</h3><ul class="dots">${i.does.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+  ${(i.metrics || []).length ? `<h3>In numbers</h3><div class="stats">${i.metrics.map(stat).join('')}</div>` : ''}
   <h3>Next step</h3><p>${esc(i.next || 'Send Nova a reel or a thought about it. If Rex and Atlas agree, Forge builds it and the lot becomes a branch company.')}</p>`;
   openPanel();
 }
@@ -901,6 +933,8 @@ function refreshPanelLive() {
     txt = on ? 'Working now: ' + w.join(', ') : status.source !== 'none' ? 'Nobody working right now' : '';
   }
   el.textContent = txt; el.dataset.on = on; el.hidden = !txt;
+  const cid = selected.kind === 'company' ? selected.id : null;
+  for (const ch of document.querySelectorAll('#pbody .chip[data-person]')) ch.classList.toggle('busy', workingFor(ch.dataset.person, cid));
 }
 function openPanel() { offset(true); refreshPanelLive(); $('#panel').classList.add('open'); $('#panel').scrollTop = 0; $('#pbody').scrollTop = 0; }
 $('#panel').addEventListener('click', e => {
@@ -1007,11 +1041,23 @@ function rebuild(id) {
   makeCompanyLabel(id);
   for (const p of Object.values(people)) if (p.company === id) spawnRobot(p.id);
 }
+function removeCompany(id) {
+  const O = companyObjs[id]; if (!O) return;
+  for (const r of Object.values(robots)) if (r.p.company === id) removeRobot(r.id);
+  O.group.parent?.remove(O.group);
+  for (let i = pickables.length - 1; i >= 0; i--) if (pickables[i].userData.pick?.id === id) { scene.remove(pickables[i]); pickables.splice(i, 1); }
+  const L = coLabels[id]; if (L) { L.el.remove(); labels.splice(labels.indexOf(L), 1); delete coLabels[id]; }
+  clearFloorLabels(id); if (explode.id === id) explode = { id: null, k: 0, target: 0 };
+  const plot = PLOTS.find(p => p.used && p.cx === O.center.x && p.cz === O.center.z); if (plot) { plot.used = false; city.add(plot.group); }
+  delete companyObjs[id];
+  if (selected && selected.id === id) home();
+}
 function applyDocs(snap, kind) {
   for (const d of snap.docs || []) {
     const id = d.id; if (!ID_RE.test(id)) continue;
     const v = clean(d.data() || {});
     if (kind === 'company') {
+      if (v.mergedInto || v.hidden) { removeCompany(id); delete companies[id]; continue; }
       companies[id] = { ...(companies[id] || { id, staff: [] }), ...v, id };
       if (!companyObjs[id]) buildFor(id); else { rebuild(id); updateCompanyLabel(id); }
     } else {
