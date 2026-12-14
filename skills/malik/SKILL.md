@@ -58,6 +58,10 @@ The owner pastes Reel Brain analyses or BUILD BRIEFs (from the Telegram bot) int
 - No Reel ID in the paste: `db_list` collection `reels` and match by title or summary; if none or several match, ask the owner which reel it was. A reel analysed in the last 3 hours may not be synced yet: say so and update it next time.
 - Never change other fields of a reel record (the bot and the 3-hour sync own them).
 
+## New builds go everywhere (owner rule 2026-12-14)
+
+When a new dashboard, artifact, app or tool is built, add it, automatically: (a) to Dev Sensei City (the right `companies/<id>`: a `built` item with its `link`, and a floor when it belongs to a building), (b) to the portfolio site hburhan786.github.io (a project in `assets/js/content.js` or an "inside" entry, plus a real screenshot; same facts rules), (c) to the promo video, re-rendered (source: project files `portfolio/video/source/`, it reads the site's `content.js`). Site and video changes go through a PR; the owner approves the merge. If this chat can't reach the site repo, put it in the journal `next` and in `archive_inbox` so the portfolio thread does it.
+
 ## One memory across all projects (the archive)
 
 Claude projects don't share memory, so the shared brain is `archive/` in the PRIVATE repo `hburhan786/malik-memory` (rules in `archive/README.md`). EntAI is public: never put the archive or private details there.

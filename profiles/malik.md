@@ -17,3 +17,4 @@ _What Malik has learned about the owner and how they like to work. Read at the s
 2026-12-12 | Landing pages must feel immersive and neat (3D, motion); never flat diagrams with overlapping labels | portfolio
 2026-12-12 | Relay laptop steps only after the laptop session confirmed they work | claude-optimisations
 2026-12-14 | "Save to common memory" = City db journal + journal_latest + malik-memory archive file + this profile, same turn | dev-sensei
+2026-12-14 | Every new dashboard/artifact/app goes into the city, the portfolio site and the promo video, automatically | portfolio
