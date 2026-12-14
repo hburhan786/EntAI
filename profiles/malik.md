@@ -14,3 +14,6 @@ _What Malik has learned about the owner and how they like to work. Read at the s
 2026-12-08 | Save Malik lessons automatically, never ask the owner to approve them | claude-optimisations
 2026-12-09 | Owner wants a portfolio site + promo video to sell his profile; keep it real-numbers only, recruiter-first | portfolio
 2026-12-10 | Give ONE final, checked set of steps; verify facts before posting, never post then correct; say which device each step is for | dev-sensei
+2026-12-12 | Landing pages must feel immersive and neat (3D, motion); never flat diagrams with overlapping labels | portfolio
+2026-12-12 | Relay laptop steps only after the laptop session confirmed they work | claude-optimisations
+2026-12-14 | "Save to common memory" = City db journal + journal_latest + malik-memory archive file + this profile, same turn | dev-sensei
