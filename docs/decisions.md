@@ -18,3 +18,7 @@
 2026-12-09 | rea-video goes to the clipping project | breaks down viral videos shot by shot
 2026-12-09 | Skip claude-mem and i-have-adhd | own memory system and short-reply rule already cover them; RGPD
 2026-12-09 | New idea: portfolio website + Brag video presenting the owner's Claude projects (Dev Sensei city) | visual, sales-style, with real results
+2026-12-11 | Hire Relay (Model Manager, HQ intern, Haiku, reports to Malik); OmniRoute approved over the Codex plugin | free Gemini fallback; contacts stay on Claude or Mistral (RGPD)
+2026-12-12 | claude-cheap launcher on the laptop: Claude Code through OmniRoute with gemini-3.1-flash-lite; normal claude untouched | free model for simple jobs
+2026-12-14 | Malik decides Claude vs Gemini per task and runs claude-cheap himself (via Relay); owner never runs it | owner: the CEO should know when to save tokens
+2026-12-14 | Every Malik reply ends with a memory check line (Malik + Plato updated, or not and why) | owner wants proof that the shared memory is current

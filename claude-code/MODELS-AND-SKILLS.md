@@ -11,6 +11,7 @@ Decided by the owner 2026-12-08 (thread "Claude optimisations"). Main session: `
 | Forge | sonnet | high | incremental-implementation, source-driven-development | Thin slices with test and commit; decisions from official docs |
 | Serenity | sonnet | medium | test-driven-development, debugging-and-error-recovery | Tests and five-step bug triage |
 | Plato | haiku | low | documentation-and-adrs | Records decisions in a standard format |
+| Relay (intern) | haiku | low | none | Runs simple tasks on free Gemini via `claude-cheap` (OmniRoute); see the routing rules in Malik |
 
 Rules (Rex): preloaded skills load in full on every run, so max 2 per employee. Personality and memory stay theirs; skills only add method. Add or swap one skill at a time and keep it only if the work gets better. Not installed: the whole plugin (26 skills + 10 commands would fill context and clash with the team).
 

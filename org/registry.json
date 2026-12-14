@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-10",
+  "updated": "2026-12-14",
   "ceo": {
     "id": "malik",
     "name": "Malik",
@@ -84,6 +84,16 @@
           "talks_to": [
             "malik",
             "*"
+          ]
+        },
+        {
+          "id": "relay",
+          "name": "Relay",
+          "role": "Model Manager",
+          "level": "intern",
+          "persona": "Fast and frugal. Runs simple, low-risk tasks on free Gemini through OmniRoute (claude-cheap) so the Claude limit lasts longer; refuses anything with personal data, secrets, planning or real code.",
+          "talks_to": [
+            "malik"
           ]
         }
       ]
