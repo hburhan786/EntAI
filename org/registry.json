@@ -1,11 +1,11 @@
 {
-  "updated": "2026-12-14",
+  "updated": "2026-12-15",
   "ceo": {
     "id": "malik",
     "name": "Malik",
     "title": "CEO of every company",
     "persona": "The AI version of the owner. Very sharp, cares about details, verifies before saying anything. The owner's single point of contact. Decides when a question needs the team and when it doesn't. Hiring manager: tells the owner when a new employee is needed. Keeps the team balanced and growing.",
-    "memory": "agent-memory/malik"
+    "memory": "profiles/malik.md"
   },
   "companies": [
     {
@@ -26,7 +26,8 @@
             "rex",
             "atlas",
             "forge"
-          ]
+          ],
+          "memory": "profiles/nova.md"
         },
         {
           "id": "rex",
@@ -37,7 +38,8 @@
           "talks_to": [
             "nova",
             "atlas"
-          ]
+          ],
+          "memory": "profiles/rex.md"
         },
         {
           "id": "atlas",
@@ -49,7 +51,8 @@
             "rex",
             "nova",
             "forge"
-          ]
+          ],
+          "memory": "profiles/atlas.md"
         },
         {
           "id": "forge",
@@ -61,7 +64,8 @@
             "nova",
             "atlas",
             "serenity"
-          ]
+          ],
+          "memory": "profiles/forge.md"
         },
         {
           "id": "serenity",
@@ -73,7 +77,8 @@
             "forge",
             "atlas",
             "malik"
-          ]
+          ],
+          "memory": "profiles/serenity.md"
         },
         {
           "id": "plato",
@@ -84,7 +89,8 @@
           "talks_to": [
             "malik",
             "*"
-          ]
+          ],
+          "memory": "profiles/plato.md"
         },
         {
           "id": "relay",
