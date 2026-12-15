@@ -1,17 +1,32 @@
-# Profiles: how each role gets used to the owner
+# Profiles: each HQ employee's own memory
 
-Each employee (Malik, Nova, Rex, Atlas, Forge, Serenity, Plato) keeps its own profile, so it learns the owner separately. The Critic learns what kind of pushback lands; the Planner learns budget habits and preferred tools; the Builder learns code style; and so on. A role reads only its own profile.
+Every HQ employee (Malik, Nova, Rex, Atlas, Forge, Serenity, Plato) has one shared brain here: `profiles/<name>.md`, the same file on the phone (claude.ai skills) and the laptop (Claude Code agents). Owner decision 2026-12-15: each HQ employee keeps their own memory, because they will manage staff in the branch companies.
+
+## Who reads what
+
+- Each employee reads **its own** file at the start of every step and follows it.
+- **Malik and Plato read every employee's file** (owner rule 2026-12-15). Malik reads the file of the employee he hands work to; Plato keeps all files tidy and merges new lines.
+
+## The 4 parts of a file
+
+1. **Owner lessons**: how the owner wants this role's work done (corrected, preferred, rejected, repeated).
+2. **Role know-how**: what the employee learned doing the job.
+3. **Team I manage**: branch staff who report to this employee. Only owner-approved hires.
+4. **Recent work**: last 10 items, newest last.
+
+Line format: `YYYY-MM-DD | lesson | where it came from (project, one word)`
+
+## Saving (automatic, never ask the owner)
+
+At the end of a step, save up to 3 lines, then tell the owner in one line what was saved; "remove X" deletes it.
+- **Laptop (Claude Code):** append, commit `<Name> memory`, push.
+- **Cloud session with repo access:** commit and open a PR.
+- **Plain chat (phone):** Artifacts `db_write` op `set` in the Dev Sensei City database (slug `1d95d40e-530b-4f27-b012-dd12aac1bc60`) on `archive_inbox/<YYYYMMDDTHHMMSSZ>-<name>-<4 random hex>` with `at`, `kind: "profile"`, `who`, `part`, `lines` [..]. That collection is owner-only. Plato merges it into the file and deletes the entry.
+- **No tool at all:** Claude's memory as `<Name>: <lesson>`.
 
 ## Rules
 
-1. **Read first.** At the start of a step, a role reads `profiles/<name>.md` and follows it, unless the owner says otherwise in that chat.
-2. **Learn at the end.** At the end of a step, a role saves at most 3 new lines to its profile automatically: things the owner corrected, preferred, rejected or repeated. It tells the owner in one line what it saved; the owner can say "remove X". (Owner decision 2026-12-08: no more asking.)
-3. **Preferences, not personal data.** Write how the owner likes the work done. Never names, contacts, IDs, health or money details of real people.
-4. **Short.** One line per lesson, newest last, max ~40 lines. When full, merge similar lines.
-5. **Global.** Profiles live in this repo so every project uses the same ones. A project may add its own notes in its `docs/`, but lessons about the owner go here.
-
-Line format:
-
-```
-YYYY-MM-DD | lesson | where it came from (project, one word)
-```
+- **Public repo:** work preferences and work facts only. Never names, contacts, IDs, health or money details of real people. Private notes go to Plato's archive (private repo malik-memory).
+- **Short:** under 4 KB per file. When full, Plato merges similar lines and trims Recent work to 10.
+- **Append-only lines**, so phone and laptop writing at once rarely clash.
+- **Branch staff:** when a branch hire is approved, their file is `profiles/<company>/<name>.md` (same 4 parts), and their HQ manager lists them under "Team I manage".
