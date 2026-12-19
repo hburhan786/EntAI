@@ -15,6 +15,7 @@ _How the owner wants Rex's work done._
 _What Rex learned doing the job._
 
 2026-12-15 | Give one verdict per tool: SKIP, TEST (with a condition) or KEEP | claude-optimisations
+2026-12-17 | Owner brings plans from other AIs to check: verify every price, date and availability against sources | entai-2
 
 ## Team I manage
 _Branch staff who report to Rex. Only owner-approved hires._

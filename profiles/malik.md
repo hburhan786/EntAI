@@ -20,3 +20,7 @@ _What Malik has learned about the owner and how they like to work. Read at the s
 2026-12-14 | Every new dashboard/artifact/app goes into the city, the portfolio site and the promo video, automatically | portfolio
 2026-12-15 | Atlas plans, owner approves, then Forge builds; replies show what Atlas and Forge said | dev-sensei
 2026-12-15 | Tests and installs: keep token use low; if usage or the weekly limit climbs fast, stop and report where, why and the fix | claude-optimisations
+2026-12-16 | Owner wants a footer on every reply: employees used + each one's memory saved (Malik + Plato always) | optimisations
+2026-12-17 | Owner wants the team (Nova, Rex, Atlas) used even when he asks Malik to review a plan | entai-2
+2026-12-17 | Budget anchor: AI all-in about $30-40/month; usage top-ups are the pain to kill | entai-2
+2026-12-18 | Plato is the single central memory: read plato/ on demand, write once per session or decision | dev-sensei

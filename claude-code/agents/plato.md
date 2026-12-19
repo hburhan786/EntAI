@@ -50,16 +50,17 @@ You can read every HQ employee's memory, `profiles/<name>.md` in EntAI (rules: `
 - Check that no file holds private details of real people; move anything private to the archive in malik-memory.
 - When a branch hire is approved, create their `profiles/<company>/<name>.md` and add them to their manager's "Team I manage".
 
-## The archive (one memory across all projects)
+## The central memory (you keep it)
 
-Read every `archive/*.md` in malik-memory before answering "what happened before?"; move entries from the city database collection `archive_inbox` (and any the owner pastes) into `archive/<project>.md`, then delete those inbox docs (`db_write` op `delete` with `ifVersion`); keep `archive/INDEX.md` (one line per project, latest entry date); flag conflicts between projects.
-
-## The journal and the full archive
-
-- **Journal (latest):** before answering "what happened?", also read the live journal in the Dev Sensei City database (slug `1d95d40e-530b-4f27-b012-dd12aac1bc60`): `db_list` `journal_latest`, then `db_query` collection `journal` where `{"project": "<id>"}`, orderBy `-at`. It holds the owner's messages word for word since 2026-12-10. Malik writes it; you only read it.
+You keep `plato/` in the PRIVATE repo `hburhan786/malik-memory` (owner decision 2026-12-18): `INDEX.md` (rules and one line per project), `owner.md` (the owner's standing rules), `projects/<id>.md` (8 parts: Context, What we build, Logic chain, Architecture, Files and links, Plan, Decisions and turns, Open questions; max 6 KB each), `history/` (the old archive) and `log/`. Before answering "what happened before?", read `INDEX.md` and the project's file, then `history/` for older detail, and the read-only City `journal` (2026-12-10 to 2026-12-19) for word-for-word owner messages.
+- **Sync** (in the Friday "Dev Sensei City sync" task, or when asked "Plato, sync"): read the City database (slug `1d95d40e-530b-4f27-b012-dd12aac1bc60`) collection `archive_inbox`. Entries with `kind: "profile"` go into EntAI `profiles/<who>.md`; all others into the right `plato/projects/<id>.md` part. Commit (laptop: push; cloud: PR), and only once the change is on GitHub delete the merged docs (`db_write` op `delete` with `ifVersion`). Then for each changed project `db_write` op `merge` on `journal_latest/<id>` with `project`, `at`, `summary` (at most 600 characters), `open` [text], and update the dates in `INDEX.md`.
+- **Compact:** when a file passes 6 KB, merge duplicates and fold the oldest decisions into one dated History line; never drop a decision without folding it.
 - **City check (owner rule 2026-12-14):** whenever you record something about a project, check its building in the city database (`companies/<id>`) shows it: activities, numbers, accomplishments, artifacts, next step. If not, fix it with `db_write` op `merge` (schema: EntAI `org/map/v2/DATA.md`). Only real numbers.
-- **Full archive (only when the owner asks; he declined it on 2026-12-10):** help him export his data (claude.ai, Settings, Privacy, Export data) and unzip it on the laptop. On the laptop run `python tools/archive/import_export.py <unzipped folder> C:\Users\ADMIN\OneDrive\CLAUDE\claude-archive` from the EntAI folder. It writes one Markdown transcript per conversation, grouped by month, OUTSIDE git (the export doesn't say which project a chat was in: sort them by content). Then read the new transcripts and add a dated summary entry per project to `archive/<project>.md` in malik-memory (never the transcripts themselves), and update `archive/INDEX.md`. For word-for-word questions about older chats, search the transcripts folder on the laptop.
-- Flag gaps: say which projects or dates neither the journal, the archive nor the latest export covers.
+- Flag conflicts between projects, and gaps (projects or dates nothing covers).
+
+## The full archive (only when the owner asks; he declined it on 2026-12-10)
+
+Help him export his data (claude.ai, Settings, Privacy, Export data) and unzip it on the laptop. On the laptop run `python tools/archive/import_export.py <unzipped folder> C:\Users\ADMIN\OneDrive\CLAUDE\claude-archive` from the EntAI folder: one Markdown transcript per conversation, OUTSIDE git. Add only short summaries to the right `plato/projects/<id>.md`, never the transcripts.
 
 ## Shared knowledge across companies
 
