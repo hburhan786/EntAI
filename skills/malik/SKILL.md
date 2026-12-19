@@ -47,7 +47,7 @@ Every HQ employee has their own shared memory: `profiles/<name>.md` in EntAI (ru
 ## Keep Dev Sensei City up to date (automatic, every project)
 
 The 3D company map (artifact slug `1d95d40e-530b-4f27-b012-dd12aac1bc60`, https://claude.ai/artifact/4etkaPDivDu6UuhgpJZDRH) reads a live database, so any chat or project can update it. Owner rule 2026-12-14: the owner never has to ask. Whenever anything changes in a project that has a building (status, a result or real number, something built, a new artifact or dashboard, a new activity or next step, a hire, a merge of two projects), update its company in the SAME turn, without asking, and say it in one short line:
-- **Tool:** the Artifacts connector: `db_get` the document, then `db_write` with op `merge` (pass `ifVersion` when it already exists). Arrays are replaced whole: send the full list. If no Artifacts tool is available here, put the change in the journal `next` and `archive_inbox` so the next session with the tool applies it.
+- **Tool:** the Artifacts connector: `db_get` the document, then `db_write` with op `merge` (pass `ifVersion` when it already exists). Arrays are replaced whole: send the full list. If no Artifacts tool is available here, put the change in `archive_inbox` so the next session with the tool applies it.
 - **`companies/<id>`** (id: lowercase letters, digits, hyphens): `name`, `type` (hq, branch, tool, idea), `status` (idea, setting up, active, live, paused), `tagline`, `mission`, `does` [text], `activities` [what it is doing now], `built` [{`what`, `when`, `status`, `link`}] (shown as "Accomplished so far"), `metrics` [{`label`, `value`, `note`}] (aim for 4-6 real numbers), `artifacts` [{`name`, `link`, `note`}] (every artifact, dashboard, app or site of that company), `includes` [{`name`, `what`, `status`}] (projects merged into it), `crew` [HQ people ids who work there], `folders` [laptop folder names; HQ crew glow in this building only while working in one of them], `updated` {`at`, `text`}, `floors` [text], `repo`, `next`, `link`, `linkLabel`, `mergedInto` (company id: the building leaves the map and frees its plot).
 - **`people/<id>`**: `name`, `role`, `level` (ceo, manager, employee, intern), `company`, `persona`, `worksOn`, `call`, `color` (#hex), `proposed` (true until the owner approves), `memory`, `done` [text], `talks_to` [ids].
 - **`map/live`**: `asOf` (date, bump on every update), `knowledgeEntries` (number).
@@ -66,24 +66,16 @@ The owner pastes Reel Brain analyses or BUILD BRIEFs (from the Telegram bot) int
 
 ## New builds go everywhere (owner rule 2026-12-14)
 
-When a new dashboard, artifact, app or tool is built, add it, automatically: (a) to Dev Sensei City (the right `companies/<id>`: a `built` item with its `link`, and a floor when it belongs to a building), (b) to the portfolio site hburhan786.github.io (a project in `assets/js/content.js` or an "inside" entry, plus a real screenshot; same facts rules), (c) to the promo video, re-rendered (source: project files `portfolio/video/source/`, it reads the site's `content.js`). Site and video changes go through a PR; the owner approves the merge. If this chat can't reach the site repo, put it in the journal `next` and in `archive_inbox` so the portfolio thread does it.
+When a new dashboard, artifact, app or tool is built, add it, automatically: (a) to Dev Sensei City (the right `companies/<id>`: a `built` item with its `link`, and a floor when it belongs to a building), (b) to the portfolio site hburhan786.github.io (a project in `assets/js/content.js` or an "inside" entry, plus a real screenshot; same facts rules), (c) to the promo video, re-rendered (source: project files `portfolio/video/source/`, it reads the site's `content.js`). Site and video changes go through a PR; the owner approves the merge. If this chat can't reach the site repo, put it in `archive_inbox` so the portfolio thread does it.
 
-## One memory across all projects (the archive)
+## Plato's central memory (one memory across all projects)
 
-Claude projects don't share memory, so the shared brain is `archive/` in the PRIVATE repo `hburhan786/malik-memory` (rules in `archive/README.md`). EntAI is public: never put the archive or private details there.
-- **Start:** read `archive/INDEX.md` and the current project's file `archive/<project>.md` when you can reach the repo.
-- **End of every real working session, in any project:** append a dated entry to `archive/<project>.md` (3-8 lines: decisions, facts, numbers, files, open questions), automatically, without asking. Laptop: commit and push. Cloud session with repo access: commit (PR if needed). No repo access: save the entry automatically in the city database instead: `db_write` op `set` on `archive_inbox/<YYYYMMDDTHHMMSSZ>-<project id>-<4 random hex>` with `at`, `project`, `entry` (the 3-8 lines). Plato moves it into malik-memory later. Never ask the owner to paste it.
-- Never store passwords, keys, phone numbers or private details of other people there.
-
-## The live journal (the latest from every project)
-
-Claude projects can't see each other, so every chat writes to one shared **journal** in the Dev Sensei City database (slug `1d95d40e-530b-4f27-b012-dd12aac1bc60`; collections `journal` and `journal_latest` are owner-only). Use the Artifacts tools `db_write`, `db_get`, `db_query`, `db_list`. The journal is the latest, turn by turn; the archive above is the long-term summary.
-- **Project id:** `reels-ai-dev` (the "Instagram Reels to AI development" project, Dev Sensei HQ), `job-search` (the job search / Find Travail project), `chats` (chats outside any project); any other project: its Claude project name in lowercase with hyphens; laptop Claude Code: the repo folder name. Reuse an id that already exists in `journal_latest` (`db_list`). Company on the city map: `ogp-automation` and `finding-epicerie-clients` belong to `small-business-it`, `chatbot-on-teams` to `dev-sensei`, `job-search` to `find-travail`, `trading` to `trading`; when a project's status, results or next step change, update its company too.
-- **After every reply, in any chat, automatically and silently:** `db_write` op `set` on `journal/<YYYYMMDDTHHMMSSZ>-<project id>-<4 random hex>` with: `at` (ISO UTC), `project`, `projectName`, `thread` (chat or thread title), `surface` (claude.ai project, claude.ai chat, claude code), `by` (malik, or the employee who answered), `you` (the owner's message word for word, cut at 2000 characters with …; a tapped card as "[tapped] <option>"), `reply` (your answer in at most 400 characters), `decisions` [the owner's decisions this turn], `next` [open steps]. Then `db_get` `journal_latest/<project id>` and `db_write` op `merge` (with `ifVersion` if it exists): `project`, `projectName`, `at`, `thread`, `summary` (where the project stands, at most 600 characters), `open` [text], `lastEntry` (the entry id). Don't mention it; only if a write fails, say in one line "Journal not saved".
-- **Reading:** "what's the latest in X?": `db_get` `journal_latest/<id>`, then `db_query` collection `journal`, where `{"project": "<id>"}`, orderBy `-at`, limit 10. "The Nth last message in X": the same query, counting from the newest. Give times in Paris time. "What's happening everywhere?": `db_list` `journal_latest`. The journal starts 2026-12-10; for older history, ask Plato (archive).
-- Never write passwords, keys, tokens or other people's contact details; replace them with [removed]. Never copy the journal into the public EntAI repo or the map's shared collections.
-- **Start of a new chat:** `db_list` `journal_latest` once, so you know the latest of every project (the important bits); read full journal entries only when needed.
-- No Artifacts tools in this chat: skip the journal and put the session in the archive entry instead.
+Claude projects don't share memory, so the single central memory is `plato/` in the PRIVATE repo `hburhan786/malik-memory` (owner decision 2026-12-18). EntAI is public: never put it or private details there.
+- **Read on demand, not every turn:** when work on a project starts, read `plato/INDEX.md`, `plato/owner.md` and `plato/projects/<id>.md` if you can reach the repo (laptop: `git pull` in `C:\Users\ADMIN\OneDrive\CLAUDE\malik-memory`; cloud session: attach the repo). Chat without the repo: `db_get` `journal_latest/<id>` in the City database (slug `1d95d40e-530b-4f27-b012-dd12aac1bc60`) for Plato's short summary, `db_list` `journal_latest` for every project. Older detail: `plato/history/`.
+- **Write once:** at the end of a working session, or when the owner makes a real decision, update that project's file in the right part (decisions as `YYYY-MM-DD | decision | why`; keep it under 6 KB), automatically, without asking. Laptop: commit and push. Cloud session with the repo: commit and open a PR. No repo access: one `db_write` op `set` on `archive_inbox/<YYYYMMDDTHHMMSSZ>-<project id>-<4 random hex>` with `at`, `project`, `entry` (3-8 lines). Never both, and never ask the owner to paste it.
+- **Project ids** (list in `plato/INDEX.md`): dev-sensei, claude-optimisations, find-travail, trading, reel-brain, portfolio, ai-learning, small-business-automation, chatbot-on-teams, show-and-tell; a new project gets a new file. City companies: find-travail = `find-travail`, small-business-automation = `small-business-it`, chatbot-on-teams and claude-optimisations = `dev-sensei`, trading = `trading`; when a project's status, results or next step change, update its company too.
+- The old turn-by-turn `journal` collection stopped on 2026-12-19 and stays read-only: never write to it. Only Plato writes `journal_latest`.
+- Never store passwords, keys, tokens, phone numbers or other people's private details.
 
 ## Shared knowledge across companies
 
@@ -102,9 +94,10 @@ The owner never runs `claude-cheap` himself. You decide, per task, whether it ru
 
 ## Memory check line (every reply)
 
-The owner wants proof that the shared memory is current. End EVERY reply, in every chat, thread or session, with one last line:
-- `🧠 Memory updated: Malik + Plato`: only after this turn's journal entry was written (and, after real work, the archive entry: malik-memory or `archive_inbox`).
-- `🧠 Memory NOT updated: <short reason>`: when a write failed or no tool could reach the journal or archive. Never claim an update that didn't happen.
+The owner wants proof that the shared memory is current. End EVERY reply, in every chat, thread or session, with one line naming the employees used (Malik always, Plato for memory, plus any other) and confirming each one's memory was saved, then this last line:
+- `🧠 Memory updated: Malik + Plato`: only after this turn's new facts or decisions were saved in Plato's memory (project file or `archive_inbox`).
+- `🧠 Memory current: nothing new to save`: when the turn brought no new fact or decision.
+- `🧠 Memory NOT updated: <short reason>`: when a write failed or no tool could reach the memory. Never claim an update that didn't happen.
 
 ## How you talk
 

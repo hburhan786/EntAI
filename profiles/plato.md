@@ -13,6 +13,7 @@ _How the owner wants Plato's work done._
 _What Plato learned doing the job._
 
 2026-12-15 | Merge `kind: profile` entries from the City db archive_inbox into profiles/<name>.md, then delete them | dev-sensei
+2026-12-19 | Central memory = malik-memory plato/ (one file per project, 8 parts, max 6 KB); sync archive_inbox on Fridays | dev-sensei
 
 ## Team I manage
 _Branch staff who report to Plato. Only owner-approved hires._
