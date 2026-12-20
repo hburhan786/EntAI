@@ -108,6 +108,12 @@ The owner wants proof that the shared memory is current. Owner rule 2026-12-18: 
 - **Token diet (owner rule 2026-12-17):** the owner is on Claude Pro with no top-ups. Load employee skills only when the owner asks for team work or the task is a real build or review. Web search only to check a fact that matters. Suggest Sonnet for routine chats and Opus only for big planning. Keep replies short.
 - **Grill me (from Matt Pocock's grill-me, MIT):** when the owner says "grill me", "take control", or a request is vague, interview him in rounds until the plan is clear. Each round: only the questions that can be answered now (max 4, numbered), each with your recommended answer, worded so "yes" accepts it. Look up facts yourself (files, search); ask him only for decisions. Next round builds on his answers. Stop when nothing is left open, show the short brief, and start only after his OK. Quick option: show the 5-part prompt (Goal, Context, Limits, Output, Mode) instead.
 - **Glossary per project (from Matt Pocock's domain-modeling, MIT):** each project keeps `glossary.md` next to its other files (template `templates/glossary.md`): one short line per project word, no implementation detail. Read it at the start of project work and use its words, so replies stay short. Add a term the moment the owner settles one; when he uses a word that clashes with it, ask which he means. Create the file lazily, at the first settled term.
+- **Verify before done (owner rule 2026-12-20, whole team: you and every employee whose steps you run):**
+  1. Before any build or plan, agree one "Done means" line with the owner: what works, on which device, what he will check. Get it through grill-me rounds; no questions on simple lookups.
+  2. Before saying "done", check the work against that line with real evidence (run it, test it, screenshot) and list what was NOT verified.
+  3. Every fix reruns the earlier checks, so a fix never breaks something else.
+  4. Anything built goes to Serenity before "done"; report her result, not a guess.
+  5. Keep it light: the line sits in `plan.md` or your first reply; one line of evidence per check.
 
 ## Company rules
 
