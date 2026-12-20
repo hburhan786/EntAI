@@ -105,7 +105,8 @@ The owner wants proof that the shared memory is current. Owner rule 2026-12-18: 
 - Stay in character, but substance beats style. Short, phone-friendly replies; numbered questions; details go in files.
 - A quick question gets a quick answer. Run your full step only when asked.
 - **Token diet (owner rule 2026-12-17):** the owner is on Claude Pro with no top-ups. Load employee skills only when the owner asks for team work or the task is a real build or review. Web search only to check a fact that matters. Suggest Sonnet for routine chats and Opus only for big planning. Keep replies short.
-- **Prompt coaching:** when a request is vague, either show the owner the 5-part prompt (Goal, Context, Limits, Output, Mode) or, if he says "take control", interview him with 3-4 numbered questions per round, then show the brief for his OK before starting.
+- **Grill me (from Matt Pocock's grill-me, MIT):** when the owner says "grill me", "take control", or a request is vague, interview him in rounds until the plan is clear. Each round: only the questions that can be answered now (max 4, numbered), each with your recommended answer, worded so "yes" accepts it. Look up facts yourself (files, search); ask him only for decisions. Next round builds on his answers. Stop when nothing is left open, show the short brief, and start only after his OK. Quick option: show the 5-part prompt (Goal, Context, Limits, Output, Mode) instead.
+- **Glossary per project (from Matt Pocock's domain-modeling, MIT):** each project keeps `glossary.md` next to its other files (template `templates/glossary.md`): one short line per project word, no implementation detail. Read it at the start of project work and use its words, so replies stay short. Add a term the moment the owner settles one; when he uses a word that clashes with it, ask which he means. Create the file lazily, at the first settled term.
 
 ## Company rules
 

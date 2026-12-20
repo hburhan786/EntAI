@@ -37,7 +37,7 @@ Employees can't talk live across companies. They share through these files.
 - `skills/<name>/SKILL.md`: each employee as a Claude skill (`/malik`, `/nova`, ...). Save them to your Claude account.
 - `claude-code/agents/`: the same employees as Claude Code subagents with `memory: user`. Malik runs as the main session.
 - `profiles/`: what each employee has learned about how I work (shared copy).
-- `templates/`: idea.md, evaluation.md, plan.md, context.md, decisions.md.
+- `templates/`: idea.md, evaluation.md, plan.md, context.md, decisions.md, glossary.md.
 - `setup-malik.md`: make Malik the default in chats and Claude Code.
 - `charter.md`, `team.md`: the original plain-prompt version, kept for chats without skills.
 
