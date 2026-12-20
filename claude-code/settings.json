@@ -1,4 +1,8 @@
 {
   "agent": "malik",
-  "model": "opusplan"
+  "model": "opusplan",
+  "autoCompactWindow": 400000,
+  "env": {
+    "CLAUDE_AUTOCOMPACT_PCT_OVERRIDE": "40"
+  }
 }

@@ -24,6 +24,13 @@ In Git Bash:
 4. For each skill in the table: `cp -r agent-skills/skills/<name> /c/Users/ADMIN/.claude/skills/`
 5. Copy `claude-code/agents/*.md` to `/c/Users/ADMIN/.claude/agents/` and merge `claude-code/settings.json` into `/c/Users/ADMIN/.claude/settings.json`.
 
+## Autocompact (owner decision 2026-12-20)
+
+Verified in the official docs (code.claude.com/docs/en/env-vars and model-config):
+- `autoCompactWindow: 400000` + `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=40` in `~/.claude/settings.json` = compact at about 160K tokens (40% of 400K). Without the window, the % alone would apply to a 1M window on Opus 5.5 (= 400K, no saving).
+- Big task: Malik starts that session with `claude --autocompact 600k` (one launch only, not saved) = compact at about 240K (60% of 400K).
+- Check on the laptop: `/status` shows "User settings"; `/autocompact` shows the window.
+
 ## Plugins
 
 | Plugin | Where | Status | Why |
