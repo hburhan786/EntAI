@@ -57,7 +57,7 @@
         "Library (Plato)",
         "Build and test lab (Forge, Serenity)",
         "Planning room (Atlas)",
-        "Ideas and reality room (Nova, Rex)",
+        "Ideas and reality room (Nova, Rex)", "Optimisations Lab (bookshelf, loops)",
         "CEO office (Malik)"
       ]
     },
@@ -154,7 +154,7 @@
   "people": {
     "malik": {
       "company": "dev-sensei",
-      "floor": 5,
+      "floor": 6,
       "call": "Just talk, or write Malik",
       "pose": "stand",
       "color": "#e8b84a",
