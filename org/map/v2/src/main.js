@@ -229,7 +229,7 @@ for (const [i, j] of blocks) {
       if ((Math.round(s / 11) & 1) === 0) {
         dm.compose(new THREE.Vector3(x, 0.3, z), q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), a + Math.PI), one);
         poles.setMatrixAt(li, dm); heads.setMatrixAt(li, dm); li++;
-      } else tree(x, z, 0.9);
+      } else if (!(Math.abs(x) < 24 && z > 20 && z < 40)) tree(x, z, 0.9); // keep the view of the HQ plaza free
     }
   }
 }
@@ -349,9 +349,9 @@ function tower(id, cx, cz, W, Dp, floors, opts = {}) {
 }
 
 // --- Dev Sensei HQ ---
-const hq = tower('dev-sensei', 0, 0, 30, 22, 6, { tint: 0xa9cbe4, lights: true });
+const hq = tower('dev-sensei', 0, 0, 30, 22, 7, { tint: 0xa9cbe4, lights: true });
 {
-  const g = hq.group, top = 6 * FH + 0.6;
+  const g = hq.group, top = 7 * FH + 0.6;
   // crown: setback floors reserved for future hires, sign and antenna
   { const st = facadeStyles[4]; const rep = new THREE.Vector2(18 / 3.2 / 4, 14 / 3.6 / 4);
     const map = st.map.clone(); map.repeat.copy(rep); const emi = st.emi.clone(); emi.repeat.copy(rep);
@@ -391,8 +391,13 @@ const hq = tower('dev-sensei', 0, 0, 30, 22, 6, { tint: 0xa9cbe4, lights: true }
   const F4 = hq.floors[4];
   board(F4, 0, 0.36, -9.8, 0, [{ text: 'Future', size: 110, color: '#7c3aed', y: 170 }, { text: 'vs', size: 60, color: '#64748b', y: 270 }, { text: 'Reality', size: 110, color: '#dc2626', y: 370 }]);
   plant(F4, -12, 0.36, -8); plant(F4, 12, 0.36, 8); meeting(F4, 0, 4, 4); lounge(F4, -9, 7.5, Math.PI);
+  // Claude Optimisations Lab: the skills bookshelf and the loop clocks
+  const LAB = hq.floors[5];
+  for (let k = -2; k <= 2; k++) shelf(LAB, k * 4.2, 0.36, -9.6, 0);
+  board(LAB, 13.8, 0.36, 0, -Math.PI / 2, [{ text: 'Try it, then choose', size: 96, color: '#1d2b38' }]);
+  meeting(LAB, -5, 3, 3); deskSet(LAB, 5, 0.36, 2.4, 0); plant(LAB, 12, 0.36, 8);
   // Malik CEO office
-  const F5 = hq.floors[5];
+  const F5 = hq.floors[6];
   add(F5, box(3.4, 0.1, 1.5, M.wood), 4, 0.95, -4); add(F5, box(3.2, 0.85, 0.1, M.wood), 4, 0.48, -4.7);
   chair(F5, 4, 0.36, -2.8, 0); plant(F5, 12, 0.36, -8); plant(F5, -12, 0.36, 8);
   lounge(F5, -7, 4, 0.2); meeting(F5, -6, -5, 2);
@@ -402,6 +407,64 @@ const hq = tower('dev-sensei', 0, 0, 30, 22, 6, { tint: 0xa9cbe4, lights: true }
   const fountain = add(P, new THREE.Mesh(new THREE.CylinderGeometry(4, 4.4, 0.8, 32), M.concrete), 0, 0.7, 19);
   add(P, new THREE.Mesh(new THREE.CylinderGeometry(3.6, 3.6, 0.1, 32), new THREE.MeshPhysicalMaterial({ color: 0x3d7ea6, roughness: 0.05, transmission: 0, metalness: 0.2 })), 0, 1.05, 19, false);
 }
+// --- The big bookcase and the clock wall on the HQ plaza ---
+// Titles and loops come from companies/dev-sensei -> library (see DATA.md).
+const LIB_KINDS = { shelf: { x: -13.5, rot: 0.22, name: 'The bookshelf' }, loops: { x: 13.5, rot: -0.22, name: 'The loops' } };
+const libs = {};
+const CLOTH = ['#b5442e', '#d8972c', '#6d7d3b', '#e6d6b0', '#2f7568', '#c4672f', '#7a2f2a'];
+const SERIF = '"Bree Serif", Georgia, "Times New Roman", serif';
+function drawShelf(g, w, h, shelves) {
+  g.fillStyle = '#17110c'; g.fillRect(0, 0, w, h);
+  const rows = 5, cw = w / 2, rh = h / rows;
+  shelves.slice(0, rows * 2).forEach((sh, i) => {
+    const x0 = (i % 2) * cw + 16, y0 = Math.floor(i / 2) * rh, base = y0 + rh - 36, books = sh.b || [];
+    g.fillStyle = '#8a5631'; g.fillRect((i % 2) * cw, base, cw, 36);
+    g.fillStyle = '#ffe2a8'; g.font = `400 21px ${SERIF}`; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(String(sh.n || ''), x0, base + 14);
+    const bw = Math.min(56, (cw - 32) / Math.max(1, books.length));
+    books.forEach((b, k) => {
+      const c = CLOTH[(i * 3 + k) % 7], bh = rh - 54 - ((k * 37 + i * 13) % 26), x = x0 + k * bw;
+      g.fillStyle = c; g.fillRect(x, base - bh, bw - 3, bh);
+      const sh2 = g.createLinearGradient(x, 0, x + bw - 3, 0); sh2.addColorStop(0, '#fff5'); sh2.addColorStop(0.3, '#fff0'); sh2.addColorStop(1, '#0007'); g.fillStyle = sh2; g.fillRect(x, base - bh, bw - 3, bh);
+      g.save(); g.translate(x + (bw - 3) / 2, base - bh + 10); g.rotate(Math.PI / 2); g.fillStyle = c === '#e6d6b0' || c === '#d8972c' ? '#2a1c12' : '#fff3da';
+      g.font = `600 ${Math.min(22, bw * 0.55)}px Inter, Arial, sans-serif`; g.fillText(String(b), 0, 1, bh - 18); g.restore();
+    });
+  });
+}
+function drawLoops(g, w, h, loops) {
+  g.fillStyle = '#17110c'; g.fillRect(0, 0, w, h);
+  const cols = 5, rows = Math.max(1, Math.ceil(loops.length / cols)), cw = w / cols, rh = h / rows;
+  loops.forEach((l, i) => {
+    const x = (i % cols + 0.5) * cw, y = (Math.floor(i / cols) + 0.42) * rh, R = Math.min(cw, rh) * 0.34, on = l.s === 'on' || l.s === 'tip';
+    g.fillStyle = on ? '#d9a441' : '#4b4640'; g.beginPath(); g.arc(x, y, R * 1.14, 0, 7); g.fill();
+    g.fillStyle = on ? '#fbf3df' : '#8a857b'; g.beginPath(); g.arc(x, y, R, 0, 7); g.fill();
+    g.strokeStyle = '#2a1c12'; g.lineCap = 'round';
+    for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6; g.lineWidth = 3; g.beginPath(); g.moveTo(x + Math.sin(a) * R * 0.8, y - Math.cos(a) * R * 0.8); g.lineTo(x + Math.sin(a) * R * 0.9, y - Math.cos(a) * R * 0.9); g.stroke(); }
+    const [H, m] = String(l.t || '10:10').split(':').map(Number);
+    for (const [a, len, lw] of [[(H % 12 + m / 60) * Math.PI / 6, 0.5, 9], [m * Math.PI / 30, 0.74, 5]]) { g.lineWidth = lw; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.sin(a) * R * len, y - Math.cos(a) * R * len); g.stroke(); }
+    g.fillStyle = on ? '#ffe2a8' : '#a9a294'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `400 27px ${SERIF}`; g.fillText(String(l.n || '').replace(/^The /, ''), x, y + R * 1.14 + 26, cw - 10);
+  });
+}
+function paintLibrary() {
+  const lib = companies['dev-sensei']?.library || {};
+  for (const kind of Object.keys(libs)) {
+    const L = libs[kind]; const g = L.tex.image.getContext('2d'); g.clearRect(0, 0, 1024, 1024);
+    (kind === 'shelf' ? drawShelf : drawLoops)(g, 1024, 1024, Array.isArray(lib[kind]) ? lib[kind] : []); L.tex.needsUpdate = true;
+  }
+}
+for (const [kind, k] of Object.entries(LIB_KINDS)) {
+  const g = new THREE.Group(); g.position.set(k.x, 0.3, 22); g.rotation.y = k.rot; city.add(g);
+  const tex = canvasTex(1024, 1024, () => {});
+  const front = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0 }); front.userData.night = 0.28; nightMats.push(front);
+  add(g, box(11, 11, 1.2, M.wood), 0, 6.1, -0.35);
+  add(g, new THREE.Mesh(new THREE.PlaneGeometry(10, 10), front), 0, 6.1, 0.27, false);
+  for (const x of [-5.25, 5.25]) add(g, box(0.5, 11, 0.9, M.wood), x, 6.1, 0.4);
+  add(g, box(12, 0.6, 2.2, M.wood), 0, 11.8, 0); add(g, box(12, 0.6, 2.4, M.concrete), 0, 0.3, 0);
+  if (kind === 'shelf') for (let i = 1; i < 5; i++) add(g, box(10, 0.16, 0.7, M.wood), 0, 1.1 + i * 2, 0.4);
+  const pick = new THREE.Mesh(new THREE.BoxGeometry(12, 12.4, 2.6), new THREE.MeshBasicMaterial({ visible: false })); pick.position.y = 6.2; g.add(pick);
+  pick.userData.pick = { kind: 'library', id: kind }; pickables.push(pick);
+  libs[kind] = { group: g, tex };
+}
+paintLibrary();
 // --- Reel Brain ---
 const reel = tower('reel-brain', STEP, -STEP, 20, 18, 3, { tint: 0x9a7bd0, lights: true });
 {
@@ -581,7 +644,7 @@ function applyTime() {
   scene.fog.near = 260 - 60 * night; scene.fog.far = 900 - 360 * night;
   stars.material.opacity = night;
   sky.visible = true;
-  for (const m of nightMats) m.emissiveIntensity = 0.9 * night;
+  for (const m of nightMats) m.emissiveIntensity = (m.userData.night ?? 0.9) * night;
   M.lamp.emissiveIntensity = 2.2 * night; headMat.emissiveIntensity = 0.4 + 3 * night; tailMat.emissiveIntensity = 0.6 + 2 * night;
   M.ceiling.emissiveIntensity = 0.8 + 1.4 * night;
   for (const m of [M.carpet, M.desk, M.wood, M.white, M.chair]) { m.emissive.set(0x2a2620); m.emissiveIntensity = (quality === 'high' ? 0.9 : 2) * night; }
@@ -606,7 +669,7 @@ composer.addPass(bloom); composer.addPass(new OutputPass());
 const mixers = []; const robots = {};
 const holoMat = new THREE.MeshStandardMaterial({ color: 0x7fd8ff, emissive: 0x3ab7ff, emissiveIntensity: 0.9, transparent: true, opacity: 0.45, depthWrite: false });
 const SEATS = {
-  malik: [5, 4, -2.6, Math.PI, 'stand'], plato: [1, -1.5, 3.4, Math.PI, 'sit'], atlas: [3, 4, 3.6, Math.PI, 'sit'],
+  malik: [6, 4, -2.6, Math.PI, 'stand'], plato: [1, -1.5, 3.4, Math.PI, 'sit'], atlas: [3, 4, 3.6, Math.PI, 'sit'],
   forge: [2, -6, 2.8, Math.PI, 'sit'], serenity: [2, 6, 0.6, Math.PI, 'stand'], nova: [4, -2.2, -5.5, Math.PI * 0.65, 'stand'], rex: [4, 2.2, -5.5, -Math.PI * 0.65, 'stand'],
   'ft-manager': [0, -6, 2, 0, 'stand'], 'ft-scout': [0, -2, 2, 0, 'stand'], 'ft-quill': [0, 2, 2, 0, 'stand'], 'ft-radar': [0, 6, 2, 0, 'stand'],
 };
@@ -788,6 +851,12 @@ function viewCompany(id, floor) {
     fly(new THREE.Vector3(c.x + dist * 0.8, h * 0.6 + dist * 0.35, c.z + dist * 0.95), new THREE.Vector3(c.x, h * 0.45, c.z));
   }
 }
+function viewLibrary(kind) {
+  const g = libs[kind].group, nf = Math.max(1, 0.9 / camera.aspect);
+  const side = wrap.clientWidth >= 760 ? 4.5 : 0; // leave room for the panel
+  const at = g.localToWorld(new THREE.Vector3(side, 6, 0)), from = g.localToWorld(new THREE.Vector3(side, 7.5, 20 * nf));
+  fly(from, at);
+}
 function viewPerson(id) {
   const r = robots[id]; if (!r) return;
   const wp = new THREE.Vector3(); r.holder.getWorldPosition(wp); wp.y += 0.9;
@@ -832,6 +901,11 @@ function applyExplode(dt) {
 }
 function select(kind, id, opts = {}) {
   selected = { kind, id };
+  if (kind === 'library') {
+    setCutaway(null, null); setExplode(null); viewLibrary(id); panelLibrary(id);
+    try { history.replaceState(null, '', '#' + id); } catch (e) {}
+    return;
+  }
   const companyId = kind === 'person' ? people[id]?.company : id;
   const fl = kind === 'person' ? people[id]?.floor : opts.floor;
   setCutaway(companyObjs[companyId]?.floors.length ? companyId : null, fl);
@@ -895,6 +969,15 @@ function panelCompany(id, floor) {
     ${c.repo ? `<p class="repo">Repository: <a href="https://github.com/${esc(c.repo)}" target="_blank" rel="noopener">${esc(c.repo)}</a></p>` : ''}`;
   openPanel();
 }
+function panelLibrary(kind) {
+  const lib = companies['dev-sensei']?.library || {}, loops = lib.loops || [], books = (lib.shelf || []).reduce((n, s) => n + (s.b || []).length, 0);
+  const on = loops.filter(l => l.s === 'on' || l.s === 'tip').length, url = kind === 'loops' ? lib.loopsLink || lib.link : lib.link;
+  $('#pbody').innerHTML = kind === 'shelf'
+    ? `<p class="kicker">HQ plaza</p><h2>The bookshelf</h2><p class="lead">Each book teaches Claude one job.</p><div class="stats">${stat({ label: 'Books', value: books })}${stat({ label: 'Shelves', value: (lib.shelf || []).length })}</div>`
+    : `<p class="kicker">HQ plaza</p><h2>The loops</h2><p class="lead">Each clock is one job Claude repeats.</p><div class="stats">${stat({ label: 'Ticking', value: on })}${stat({ label: 'Stopped or asleep', value: loops.length - on })}</div>`;
+  if (safeUrl(url)) $('#pbody').insertAdjacentHTML('beforeend', `<a class="cta" href="${esc(url)}" target="_blank" rel="noopener">${kind === 'shelf' ? 'Open the books' : 'See every clock'} ↗</a>`);
+  openPanel();
+}
 function panelIdea(id) {
   const i = companies[id];
   $('#pbody').innerHTML = `<p class="kicker">Idea · empty lot</p><h2>${esc(i.name)}</h2><p class="lead">${esc(i.tagline || i.mission || '')}</p>
@@ -919,7 +1002,7 @@ function panelPerson(id) {
     <p><button class="link" data-company="${esc(p.company)}">Open ${esc(c?.name || '')}</button></p>`;
   openPanel();
 }
-function offset(on) { const w = wrap.clientWidth, h = wrap.clientHeight; if (on && w < 760) camera.setViewOffset(w, h, 0, h * 0.26, w, h); else camera.clearViewOffset(); }
+function offset(on) { const w = wrap.clientWidth, h = wrap.clientHeight; if (on && w < 760) camera.setViewOffset(w, h, 0, h * (selected?.kind === 'library' ? 0.1 : 0.26), w, h); else camera.clearViewOffset(); }
 function refreshPanelLive() {
   const el = document.getElementById('plive'); if (!el || !selected) return;
   let txt = '', on = false;
@@ -936,7 +1019,7 @@ function refreshPanelLive() {
   const cid = selected.kind === 'company' ? selected.id : null;
   for (const ch of document.querySelectorAll('#pbody .chip[data-person]')) ch.classList.toggle('busy', workingFor(ch.dataset.person, cid));
 }
-function openPanel() { offset(true); refreshPanelLive(); $('#panel').classList.add('open'); $('#panel').scrollTop = 0; $('#pbody').scrollTop = 0; }
+function openPanel() { $('#panel').classList.toggle('short', selected?.kind === 'library'); offset(true); refreshPanelLive(); $('#panel').classList.add('open'); $('#panel').scrollTop = 0; $('#pbody').scrollTop = 0; }
 $('#panel').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.person) select('person', b.dataset.person);
@@ -948,6 +1031,7 @@ $('#close').addEventListener('click', home);
 // directory
 function directory() {
   const cos = Object.values(companies).filter(c => companyObjs[c.id]).map(c => ({ kind: c.type === 'idea' ? 'idea' : 'company', id: c.id, name: c.name || c.id, sub: c.type === 'hq' ? 'Headquarters' : c.type === 'idea' ? 'Idea' : c.status || '' }));
+  cos.push(...Object.entries(LIB_KINDS).map(([id, k]) => ({ kind: 'library', id, name: k.name, sub: 'HQ plaza' })));
   const ppl = Object.values(people).map(p => ({ kind: 'person', id: p.id, name: p.name.replace('Proposed: ', ''), sub: (p.proposed ? 'Proposed · ' : '') + p.role, color: p.color }));
   const q = $('#q').value.trim().toLowerCase();
   const f = a => a.filter(x => !q || (x.name + ' ' + x.sub).toLowerCase().includes(q));
@@ -1017,7 +1101,7 @@ function frame() {
     tmp.project(camera);
     const person = L.cls.startsWith('person'), floorLab = L.cls === 'floorlab';
     const exploded = explode.id && L.co === explode.id && explode.k > 0.75 && !cutState;
-    const show = shown(L.obj) && tmp.z < 1 && Math.abs(tmp.x) < 1.1 && Math.abs(tmp.y) < 1.1 && (floorLab ? exploded : person ? (!!cutState && L.co === cutState.id && L.floor === cutState.floor && d < 60) || (exploded && d < 140) : camDist > 25 || d > 40);
+    const show = selected?.kind !== 'library' && shown(L.obj) && tmp.z < 1 && Math.abs(tmp.x) < 1.1 && Math.abs(tmp.y) < 1.1 && (floorLab ? exploded : person ? (!!cutState && L.co === cutState.id && L.floor === cutState.floor && d < 60) || (exploded && d < 140) : camDist > 25 || d > 40);
     L.el.style.display = show ? '' : 'none';
     if (show) L.el.style.transform = `translate(-50%,-100%) translate(${(tmp.x * 0.5 + 0.5) * W}px,${(-tmp.y * 0.5 + 0.5) * H}px)`;
   }
@@ -1069,8 +1153,9 @@ function applyDocs(snap, kind) {
       if (robots[id]) robots[id].p = people[id];
     }
   }
+  if (kind === 'company') paintLibrary();
   directory(); refreshLiveUi();
-  if (selected) { const k = selected.kind, i = selected.id; if (k === 'person') panelPerson(i); else if (k === 'idea') panelIdea(i); else panelCompany(i); }
+  if (selected) { const k = selected.kind, i = selected.id; if (k === 'library') panelLibrary(i); else if (k === 'person') panelPerson(i); else if (k === 'idea') panelIdea(i); else panelCompany(i); }
 }
 
 // ---------- live data: built-in facts, database overrides, and live status ----------
@@ -1159,7 +1244,8 @@ loadRobots().catch(e => console.error(e)).finally(() => {
   setProgress(1, 'Ready');
   setTimeout(() => $('#loader').classList.add('done'), 250);
   const h = decodeURIComponent(location.hash.slice(1));
-  if (h && people[h]) select('person', h); else if (h && companyObjs[h]) select(companies[h] ? 'company' : 'idea', h);
+  if (h && libs[h]) select('library', h);
+  else if (h && people[h]) select('person', h); else if (h && companyObjs[h]) select(companies[h] ? 'company' : 'idea', h);
 });
 frame();
 liveData();
