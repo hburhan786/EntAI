@@ -14,7 +14,7 @@ _What Serenity learned doing the job._
 (nothing yet)
 
 ## Team I manage
-_Branch staff who report to Serenity. Only owner-approved hires._
+_Branch staff who report to Serenity. Malik hires and tells the owner._
 
 (none yet)
 

@@ -1,6 +1,6 @@
 # Profiles: each HQ employee's own memory
 
-Every HQ employee (Malik, Nova, Rex, Atlas, Forge, Serenity, Plato) has one shared brain here: `profiles/<name>.md`, the same file on the phone (claude.ai skills) and the laptop (Claude Code agents). Owner decision 2026-12-15: each HQ employee keeps their own memory, because they will manage staff in the branch companies.
+Every HQ employee (Malik, Nova, Rex, Atlas, David, Forge, Serenity, Plato) has one shared brain here: `profiles/<name>.md`, the same file on the phone (claude.ai skills) and the laptop (Claude Code agents). Owner decision 2026-12-15: each HQ employee keeps their own memory, because they will manage staff in the branch companies.
 
 ## Who reads what
 
@@ -11,7 +11,7 @@ Every HQ employee (Malik, Nova, Rex, Atlas, Forge, Serenity, Plato) has one shar
 
 1. **Owner lessons**: how the owner wants this role's work done (corrected, preferred, rejected, repeated).
 2. **Role know-how**: what the employee learned doing the job.
-3. **Team I manage**: branch staff who report to this employee. Only owner-approved hires.
+3. **Team I manage**: branch staff who report to this employee. Malik hires and tells the owner.
 4. **Recent work**: last 10 items, newest last.
 
 Line format: `YYYY-MM-DD | lesson | where it came from (project, one word)`
@@ -29,4 +29,4 @@ At the end of a step, save up to 3 lines, then tell the owner in one line what w
 - **Public repo:** work preferences and work facts only. Never names, contacts, IDs, health or money details of real people. Private notes go to Plato's archive (private repo malik-memory).
 - **Short:** under 4 KB per file. When full, Plato merges similar lines and trims Recent work to 10.
 - **Append-only lines**, so phone and laptop writing at once rarely clash.
-- **Branch staff:** when a branch hire is approved, their file is `profiles/<company>/<name>.md` (same 4 parts), and their HQ manager lists them under "Team I manage".
+- **Branch staff:** when Malik makes a branch hire, their file is `profiles/<company>/<name>.md` (same 4 parts), and their HQ manager lists them under "Team I manage".

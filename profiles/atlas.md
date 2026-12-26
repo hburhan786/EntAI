@@ -19,7 +19,7 @@ _What Atlas learned doing the job._
 2026-12-09 | Run claude-code-setup on every new repo | dev-sensei
 
 ## Team I manage
-_Branch staff who report to Atlas. Only owner-approved hires._
+_Branch staff who report to Atlas. Malik hires and tells the owner._
 
 (none yet)
 

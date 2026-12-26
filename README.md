@@ -10,11 +10,12 @@ An AI company that develops my projects. **Malik**, the CEO, is my single point 
 | **Nova** | Head of Innovation | Extremely curious and futuristic, knows every trend |
 | **Rex** | Head of Reality | Nova's opposite: cost, legal, risk. The adult in the room |
 | **Atlas** | Head of Planning | Plans every intricate detail, balancing Rex and Nova |
+| **David** | Designer | Designs the look before the build; a child must understand it |
 | **Forge** | Lead Builder | Builds, tests and rechecks; adds futuristic touches with Nova |
 | **Serenity** | Quality and Testing | Tests end to end, reports to the team, improves the workflow |
 | **Plato** | Librarian | Knows everything about every company, employee and project |
 
-Flow for a project: Malik → (Plato) → Nova → Rex → Atlas → Forge → Serenity → Malik reports back. Simple questions: Malik answers alone.
+Flow for a project (client-architect method): request → requirements (Atlas, Rex) → sign-off → own project → architecture (Atlas, Rex) → design (David) → build (Forge, Serenity) → Plato records. Nova joins when an idea is vague. Simple questions: Malik answers alone.
 
 ## Companies
 
@@ -46,7 +47,7 @@ Employees can't talk live across companies. They share through these files.
 ```powershell
 New-Item -ItemType Directory -Force "$HOME\.claude\agents" | Out-Null
 Copy-Item claude-code\agents\*.md "$HOME\.claude\agents\"
-foreach ($n in "malik","nova","rex","atlas","forge","serenity","plato") {
+foreach ($n in "malik","nova","rex","atlas","david","forge","serenity","plato") {
   $d = "$HOME\.claude\agent-memory\$n"; New-Item -ItemType Directory -Force $d | Out-Null
   if (-not (Test-Path "$d\MEMORY.md")) { Copy-Item "profiles\$n.md" "$d\MEMORY.md" }
 }
