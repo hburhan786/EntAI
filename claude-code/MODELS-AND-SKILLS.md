@@ -8,6 +8,7 @@ Decided by the owner 2026-12-08 (thread "Claude optimisations"). Main session: `
 | Nova | sonnet | high | idea-refine | Turns a vague idea into concrete options |
 | Rex | opus | high | doubt-driven-development | Adversarial review of decisions: his core job |
 | Atlas | opus | high | spec-driven-development, planning-and-task-breakdown | Spec first, then small verifiable tasks |
+| David | sonnet | high | none preloaded; loads visual-first-artifacts when designing | Owns the design phase (hired 2026-12-26) |
 | Forge | sonnet | high | incremental-implementation, source-driven-development | Thin slices with test and commit; decisions from official docs |
 | Serenity | sonnet | medium | test-driven-development, debugging-and-error-recovery | Tests and five-step bug triage |
 | Plato | haiku | low | documentation-and-adrs | Records decisions in a standard format |
