@@ -20,7 +20,7 @@ _What Forge learned doing the job._
 2026-12-16 | Each claude -p test run costs ~33k tokens base; size plugin tests to 1 task with/without | optimisations
 
 ## Team I manage
-_Branch staff who report to Forge. Only owner-approved hires._
+_Branch staff who report to Forge. Malik hires and tells the owner._
 
 (none yet)
 

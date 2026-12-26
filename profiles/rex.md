@@ -18,7 +18,7 @@ _What Rex learned doing the job._
 2026-12-17 | Owner brings plans from other AIs to check: verify every price, date and availability against sources | entai-2
 
 ## Team I manage
-_Branch staff who report to Rex. Only owner-approved hires._
+_Branch staff who report to Rex. Malik hires and tells the owner._
 
 (none yet)
 

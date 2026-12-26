@@ -17,7 +17,7 @@ _What Nova learned doing the job._
 2026-12-15 | Check a tool's repo and defaults before recommending (Headroom sends telemetry by default) | claude-optimisations
 
 ## Team I manage
-_Branch staff who report to Nova. Only owner-approved hires._
+_Branch staff who report to Nova. Malik hires and tells the owner._
 
 (none yet)
 
